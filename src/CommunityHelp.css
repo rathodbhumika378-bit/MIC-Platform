@@ -1,0 +1,380 @@
+
+/* Main Page */
+.community-help-page {
+  width: 100%;
+  min-height: 100vh;
+  padding: 30px;
+  background: #f4f6f9;
+  color: #263445;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+/* Header */
+.community-help-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #ffffff;
+  padding: 25px;
+  border-radius: 12px;
+  margin-bottom: 25px;
+  border: 1px solid #e5e9ef;
+}
+
+.community-help-header h1 {
+  margin: 0 0 10px;
+  font-size: 26px;
+  color: #243447;
+}
+
+.community-help-header p {
+  margin: 0;
+  color: #718096;
+}
+
+/* Statistics */
+.community-help-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.community-help-stat-card {
+  background: #fff;
+  padding: 23px;
+  border-radius: 12px;
+  border: 1px solid #e5e9ef;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+}
+
+.community-help-stat-card h3 {
+  font-size: 29px;
+  color: #2563a6;
+  margin: 0 0 8px;
+}
+
+.community-help-stat-card p {
+  color: #718096;
+  margin: 0;
+  font-size: 14px;
+}
+
+/* Main Content */
+.community-help-content {
+  background: #ffffff;
+  padding: 25px;
+  border-radius: 12px;
+  border: 1px solid #e5e9ef;
+  margin-bottom: 25px;
+}
+
+/* Tabs */
+.community-help-tabs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 25px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e5e9ef;
+}
+
+.community-help-tab {
+  background: #e4effa;
+  color: #28669e;
+  border: none;
+  padding: 11px 16px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.community-help-tab:hover {
+  background: #d2e4f5;
+}
+
+.community-help-tab.active {
+  background: #263b53;
+  color: #ffffff;
+}
+
+/* Panel */
+.community-help-panel {
+  background: #ffffff;
+}
+
+.community-help-panel h2 {
+  color: #263b53;
+  font-size: 21px;
+  margin: 0 0 20px;
+}
+
+/* Tables */
+.community-help-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid #e5e9ef;
+  border-radius: 9px;
+}
+
+.community-help-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+}
+
+.community-help-table-wrap th {
+  background: #e4effa;
+  color: #263b53;
+  padding: 15px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.community-help-table-wrap td {
+  color: #526174;
+  padding: 14px 15px;
+  border-bottom: 1px solid #e5e9ef;
+  font-size: 14px;
+}
+
+.community-help-table-wrap tr:last-child td {
+  border-bottom: none;
+}
+
+.community-help-table-wrap tbody tr:hover {
+  background: #f7f9fc;
+}
+
+.community-help-table-wrap select {
+  padding: 8px;
+  border: 1px solid #dce2e9;
+  border-radius: 7px;
+  color: #526174;
+  outline: none;
+}
+
+/* Create Request Form */
+.community-help-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.community-help-form label {
+  color: #263b53;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 5px;
+}
+
+.community-help-form input,
+.community-help-form select,
+.community-help-form textarea {
+  width: 100%;
+  padding: 12px 15px;
+  border: 1px solid #dce2e9;
+  border-radius: 7px;
+  outline: none;
+  font-size: 14px;
+  font-family: Arial, sans-serif;
+  box-sizing: border-box;
+  color: #526174;
+}
+
+.community-help-form input:focus,
+.community-help-form select:focus,
+.community-help-form textarea:focus {
+  border-color: #3678b9;
+}
+
+.community-help-form textarea {
+  resize: vertical;
+}
+
+/* Buttons */
+.community-help-page button {
+  background: #263b53;
+  color: white;
+  border: none;
+  padding: 12px 22px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.community-help-page button:hover {
+  background: #3678b9;
+}
+
+.community-help-form button {
+  align-self: flex-start;
+  margin-top: 10px;
+}
+
+/* Community Feed */
+.community-feed-card {
+  background: #ffffff;
+  border: 1px solid #e5e9ef;
+  border-radius: 9px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+.community-feed-card h3 {
+  color: #263b53;
+  font-size: 18px;
+  margin: 0 0 15px;
+}
+
+.community-feed-card p {
+  color: #526174;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 9px 0;
+}
+
+/* Responses */
+.community-responses {
+  background: #f7f9fc;
+  padding: 18px;
+  border-radius: 9px;
+  margin-top: 18px;
+}
+
+.community-responses h4 {
+  color: #263b53;
+  margin: 0 0 15px;
+}
+
+.community-response-form {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 15px;
+}
+
+.community-response-form input {
+  flex: 1;
+  min-width: 180px;
+  padding: 12px 15px;
+  border: 1px solid #dce2e9;
+  border-radius: 7px;
+  outline: none;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.community-response-form input:focus {
+  border-color: #3678b9;
+}
+
+/* Bottom Back Button */
+.community-help-bottom-back {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 25px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .community-help-page {
+    padding: 15px;
+  }
+
+  .community-help-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+
+  .community-help-header h1 {
+    font-size: 21px;
+  }
+
+  .community-help-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .community-help-content {
+    padding: 18px;
+  }
+
+  .community-help-form button {
+    width: 100%;
+  }
+
+  .community-response-form {
+    flex-direction: column;
+  }
+
+  .community-response-form button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .community-help-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .community-help-tabs {
+    flex-direction: column;
+  }
+
+  .community-help-tab {
+    width: 100%;
+  }
+}
+
+
+
+/* Community Help Table Alignment */
+.community-help-table-wrap table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.community-help-table-wrap th,
+.community-help-table-wrap td {
+  text-align: left !important;
+  padding: 15px 12px;
+  vertical-align: middle;
+  box-sizing: border-box;
+}
+
+.community-help-table-wrap th:nth-child(1),
+.community-help-table-wrap td:nth-child(1) {
+  width: 7%;
+}
+
+.community-help-table-wrap th:nth-child(2),
+.community-help-table-wrap td:nth-child(2) {
+  width: 18%;
+}
+
+.community-help-table-wrap th:nth-child(3),
+.community-help-table-wrap td:nth-child(3) {
+  width: 20%;
+}
+
+.community-help-table-wrap th:nth-child(4),
+.community-help-table-wrap td:nth-child(4) {
+  width: 18%;
+}
+
+.community-help-table-wrap th:nth-child(5),
+.community-help-table-wrap td:nth-child(5) {
+  width: 17%;
+}
+
+.community-help-table-wrap th:nth-child(6),
+.community-help-table-wrap td:nth-child(6) {
+  width: 20%;
+}

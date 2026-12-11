@@ -1,0 +1,285 @@
+
+.lost-found-page {
+  width: 100%;
+  min-height: 100vh;
+  padding: 30px;
+  background: #f4f6f9;
+  color: #263445;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+.lost-found-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.lost-found-header h1 {
+  margin: 0;
+  color: #263b53;
+  font-size: 28px;
+}
+
+.lost-found-header p {
+  color: #718096;
+  margin-top: 8px;
+}
+
+.lost-found-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.lost-found-stat-card {
+  background: #ffffff;
+  padding: 22px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border-left: 4px solid #28669e;
+}
+
+.lost-found-stat-card h3 {
+  margin: 0;
+  font-size: 27px;
+  color: #28669e;
+}
+
+.lost-found-stat-card p {
+  margin: 8px 0 0;
+  color: #64748b;
+}
+
+.lost-found-tabs {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.lost-found-tabs button {
+  padding: 12px 22px;
+  border: none;
+  border-radius: 6px;
+  background: #e4effa;
+  color: #28669e;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lost-found-tabs button.active {
+  background: #28669e;
+  color: #ffffff;
+}
+
+.lost-found-form-container,
+.lost-found-history {
+  background: #ffffff;
+  padding: 25px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.lost-found-form-container h2,
+.lost-found-history h2 {
+  margin: 0 0 22px;
+  color: #263b53;
+  font-size: 21px;
+}
+
+.lost-found-form {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.lost-found-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.lost-found-form-group label {
+  font-weight: 600;
+  color: #334155;
+}
+
+.lost-found-form-group input,
+.lost-found-form-group select,
+.lost-found-form-group textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d5deea;
+  border-radius: 6px;
+  font-size: 14px;
+  box-sizing: border-box;
+  outline: none;
+  background: #ffffff;
+  color: #263445;
+}
+
+.lost-found-form-group input:focus,
+.lost-found-form-group select:focus,
+.lost-found-form-group textarea:focus {
+  border-color: #28669e;
+}
+
+.lost-found-form-group textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.lost-found-photo-preview {
+  width: 130px;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 7px;
+  margin-top: 8px;
+  border: 1px solid #d5deea;
+}
+
+.lost-found-submit-btn {
+  grid-column: 1 / -1;
+  width: fit-content;
+  padding: 12px 25px;
+  background: #28669e;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lost-found-submit-btn:hover {
+  background: #1e507e;
+}
+
+.lost-found-empty {
+  padding: 25px;
+  text-align: center;
+  color: #718096;
+  background: #f8fafc;
+  border-radius: 7px;
+}
+
+.lost-found-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.lost-found-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.lost-found-table-wrap th,
+.lost-found-table-wrap td {
+  padding: 14px 10px;
+  border-bottom: 1px solid #e5eaf0;
+  text-align: left;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+.lost-found-table-wrap th {
+  background: #e4effa;
+  color: #263b53;
+}
+
+.lost-found-table-wrap th:nth-child(1),
+.lost-found-table-wrap td:nth-child(1) {
+  width: 5%;
+}
+
+.lost-found-table-wrap th:nth-child(2),
+.lost-found-table-wrap td:nth-child(2) {
+  width: 10%;
+}
+
+.lost-found-table-wrap th:nth-child(3),
+.lost-found-table-wrap td:nth-child(3) {
+  width: 12%;
+}
+
+.lost-found-table-wrap th:nth-child(4),
+.lost-found-table-wrap td:nth-child(4) {
+  width: 12%;
+}
+
+.lost-found-table-wrap th:nth-child(5),
+.lost-found-table-wrap td:nth-child(5) {
+  width: 12%;
+}
+
+.lost-found-table-wrap th:nth-child(6),
+.lost-found-table-wrap td:nth-child(6) {
+  width: 9%;
+}
+
+.lost-found-table-wrap th:nth-child(7),
+.lost-found-table-wrap td:nth-child(7) {
+  width: 22%;
+}
+
+.lost-found-table-wrap th:nth-child(8),
+.lost-found-table-wrap td:nth-child(8) {
+  width: 10%;
+}
+
+.lost-found-table-photo {
+  width: 55px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 5px;
+}
+
+.lost-found-description {
+  margin-top: 18px;
+  padding: 15px;
+  background: #f4f7fb;
+  border-radius: 7px;
+  color: #334155;
+}
+
+.lost-found-description p {
+  margin-bottom: 0;
+  line-height: 1.5;
+}
+
+.lost-found-back-btn {
+  display: block;
+  margin: 25px auto 0;
+  padding: 12px 25px;
+  background: #28669e;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lost-found-back-btn:hover {
+  background: #1e507e;
+}
+
+@media (max-width: 768px) {
+  .lost-found-page {
+    padding: 18px;
+  }
+
+  .lost-found-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .lost-found-form {
+    grid-template-columns: 1fr;
+  }
+
+  .lost-found-submit-btn {
+    grid-column: 1;
+  }
+}
