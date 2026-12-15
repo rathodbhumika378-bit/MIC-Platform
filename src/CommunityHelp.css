@@ -1,11 +1,10 @@
-
 /* Main Page */
 .community-help-page {
   width: 100%;
   min-height: 100vh;
   padding: 30px;
-  background: #f4f6f9;
-  color: #263445;
+  background: #FFFFFF !important;
+  color: #372528 !important;
   box-sizing: border-box;
   font-family: Arial, sans-serif;
 }
@@ -15,22 +14,22 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #ffffff;
+  background: #FFFFFF !important;
   padding: 25px;
   border-radius: 12px;
   margin-bottom: 25px;
-  border: 1px solid #e5e9ef;
+  border: 1px solid #E5E0E0 !important;
 }
 
 .community-help-header h1 {
   margin: 0 0 10px;
   font-size: 26px;
-  color: #243447;
+  color: #372528 !important;
 }
 
 .community-help-header p {
   margin: 0;
-  color: #718096;
+  color: #8A777A !important;
 }
 
 /* Statistics */
@@ -42,31 +41,31 @@
 }
 
 .community-help-stat-card {
-  background: #fff;
+  background: #FFFFFF !important;
   padding: 23px;
   border-radius: 12px;
-  border: 1px solid #e5e9ef;
-  box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+  border: 1px solid #E5E0E0 !important;
+  box-shadow: 0 3px 12px rgba(55, 37, 40, 0.06);
 }
 
 .community-help-stat-card h3 {
   font-size: 29px;
-  color: #2563a6;
+  color: #372528 !important;
   margin: 0 0 8px;
 }
 
 .community-help-stat-card p {
-  color: #718096;
+  color: #8A777A !important;
   margin: 0;
   font-size: 14px;
 }
 
 /* Main Content */
 .community-help-content {
-  background: #ffffff;
+  background: #FFFFFF !important;
   padding: 25px;
   border-radius: 12px;
-  border: 1px solid #e5e9ef;
+  border: 1px solid #E5E0E0 !important;
   margin-bottom: 25px;
 }
 
@@ -77,13 +76,13 @@
   flex-wrap: wrap;
   margin-bottom: 25px;
   padding-bottom: 18px;
-  border-bottom: 1px solid #e5e9ef;
+  border-bottom: 1px solid #E5E0E0 !important;
 }
 
 .community-help-tab {
-  background: #e4effa;
-  color: #28669e;
-  border: none;
+  background: #F1EBEB !important;
+  color: #372528 !important;
+  border: 1px solid #E5E0E0 !important;
   padding: 11px 16px;
   border-radius: 7px;
   font-size: 13px;
@@ -92,21 +91,22 @@
 }
 
 .community-help-tab:hover {
-  background: #d2e4f5;
+  background: #E5E0E0 !important;
 }
 
 .community-help-tab.active {
-  background: #263b53;
-  color: #ffffff;
+  background: #372528 !important;
+  color: #FFFFFF !important;
+  border-color: #372528 !important;
 }
 
 /* Panel */
 .community-help-panel {
-  background: #ffffff;
+  background: #FFFFFF !important;
 }
 
 .community-help-panel h2 {
-  color: #263b53;
+  color: #372528 !important;
   font-size: 21px;
   margin: 0 0 20px;
 }
@@ -115,46 +115,53 @@
 .community-help-table-wrap {
   width: 100%;
   overflow-x: auto;
-  background: #fff;
-  border: 1px solid #e5e9ef;
+  background: #FFFFFF !important;
+  border: 1px solid #E5E0E0 !important;
   border-radius: 9px;
 }
 
 .community-help-table-wrap table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: collapse !important;
   min-width: 650px;
+  table-layout: fixed;
 }
 
 .community-help-table-wrap th {
-  background: #e4effa;
-  color: #263b53;
-  padding: 15px;
+  background: #F1EBEB !important;
+  color: #372528 !important;
+  padding: 15px 12px;
   text-align: left;
   font-size: 14px;
   font-weight: 600;
+  border: none !important;
+  border-bottom: 1px solid #E5E0E0 !important;
 }
 
 .community-help-table-wrap td {
-  color: #526174;
-  padding: 14px 15px;
-  border-bottom: 1px solid #e5e9ef;
+  background: #FFFFFF !important;
+  color: #372528 !important;
+  padding: 14px 12px;
+  border: none !important;
+  border-bottom: 1px solid #E5E0E0 !important;
   font-size: 14px;
+  vertical-align: middle;
 }
 
 .community-help-table-wrap tr:last-child td {
-  border-bottom: none;
+  border-bottom: none !important;
 }
 
-.community-help-table-wrap tbody tr:hover {
-  background: #f7f9fc;
+.community-help-table-wrap tbody tr:hover td {
+  background: #F8F6F6 !important;
 }
 
 .community-help-table-wrap select {
   padding: 8px;
-  border: 1px solid #dce2e9;
+  border: 1px solid #E5E0E0 !important;
   border-radius: 7px;
-  color: #526174;
+  color: #372528 !important;
+  background: #FFFFFF !important;
   outline: none;
 }
 
@@ -166,7 +173,7 @@
 }
 
 .community-help-form label {
-  color: #263b53;
+  color: #372528 !important;
   font-size: 14px;
   font-weight: 600;
   margin-top: 5px;
@@ -177,19 +184,20 @@
 .community-help-form textarea {
   width: 100%;
   padding: 12px 15px;
-  border: 1px solid #dce2e9;
+  border: 1px solid #E5E0E0 !important;
   border-radius: 7px;
   outline: none;
   font-size: 14px;
   font-family: Arial, sans-serif;
   box-sizing: border-box;
-  color: #526174;
+  color: #372528 !important;
+  background: #FFFFFF !important;
 }
 
 .community-help-form input:focus,
 .community-help-form select:focus,
 .community-help-form textarea:focus {
-  border-color: #3678b9;
+  border-color: #372528 !important;
 }
 
 .community-help-form textarea {
@@ -198,9 +206,9 @@
 
 /* Buttons */
 .community-help-page button {
-  background: #263b53;
-  color: white;
-  border: none;
+  background: #372528 !important;
+  color: #FFFFFF !important;
+  border: none !important;
   padding: 12px 22px;
   border-radius: 7px;
   font-size: 14px;
@@ -209,7 +217,7 @@
 }
 
 .community-help-page button:hover {
-  background: #3678b9;
+  background: #514044 !important;
 }
 
 .community-help-form button {
@@ -219,21 +227,21 @@
 
 /* Community Feed */
 .community-feed-card {
-  background: #ffffff;
-  border: 1px solid #e5e9ef;
+  background: #FFFFFF !important;
+  border: 1px solid #E5E0E0 !important;
   border-radius: 9px;
   padding: 20px;
   margin-bottom: 18px;
 }
 
 .community-feed-card h3 {
-  color: #263b53;
+  color: #372528 !important;
   font-size: 18px;
   margin: 0 0 15px;
 }
 
 .community-feed-card p {
-  color: #526174;
+  color: #8A777A !important;
   font-size: 14px;
   line-height: 1.6;
   margin: 9px 0;
@@ -241,14 +249,14 @@
 
 /* Responses */
 .community-responses {
-  background: #f7f9fc;
+  background: #F1EBEB !important;
   padding: 18px;
   border-radius: 9px;
   margin-top: 18px;
 }
 
 .community-responses h4 {
-  color: #263b53;
+  color: #372528 !important;
   margin: 0 0 15px;
 }
 
@@ -263,15 +271,17 @@
   flex: 1;
   min-width: 180px;
   padding: 12px 15px;
-  border: 1px solid #dce2e9;
+  border: 1px solid #E5E0E0 !important;
   border-radius: 7px;
   outline: none;
   font-size: 14px;
   box-sizing: border-box;
+  color: #372528 !important;
+  background: #FFFFFF !important;
 }
 
 .community-response-form input:focus {
-  border-color: #3678b9;
+  border-color: #372528 !important;
 }
 
 /* Bottom Back Button */
@@ -332,13 +342,11 @@
   }
 }
 
-
-
 /* Community Help Table Alignment */
 .community-help-table-wrap table {
   width: 100%;
   table-layout: fixed;
-  border-collapse: collapse;
+  border-collapse: collapse !important;
 }
 
 .community-help-table-wrap th,

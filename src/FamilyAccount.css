@@ -1,29 +1,31 @@
-
+/* Main Page */
 .family-page {
   width: 100%;
   min-height: 100vh;
   padding: 30px;
-  background: #f4f6f9;
-  color: #263445;
+  background: #FFFFFF !important;
+  color: #372528 !important;
   box-sizing: border-box;
   font-family: Arial, sans-serif;
 }
 
+/* Header */
 .family-header {
   margin-bottom: 25px;
 }
 
 .family-header h1 {
   margin: 0;
-  color: #263b53;
+  color: #372528 !important;
   font-size: 28px;
 }
 
 .family-header p {
-  color: #718096;
+  color: #8A777A !important;
   margin-top: 8px;
 }
 
+/* Statistics */
 .family-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -32,24 +34,26 @@
 }
 
 .family-stat-card {
-  background: #ffffff;
+  background: #FFFFFF;
   padding: 22px;
   border-radius: 10px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-  border-left: 4px solid #28669e;
+  box-shadow: 0 2px 8px rgba(55, 37, 40, 0.06);
+  border: 1px solid #E5E0E0;
+  border-left: 4px solid #372528;
 }
 
 .family-stat-card h3 {
   margin: 0;
   font-size: 27px;
-  color: #28669e;
+  color: #372528 !important;
 }
 
 .family-stat-card p {
   margin: 8px 0 0;
-  color: #64748b;
+  color: #8A777A !important;
 }
 
+/* Tabs */
 .family-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -59,32 +63,36 @@
 
 .family-tabs button {
   padding: 12px 18px;
-  border: none;
+  border: 1px solid #E5E0E0 !important;
   border-radius: 6px;
-  background: #e4effa;
-  color: #28669e;
+  background: #F1EBEB !important;
+  color: #372528 !important;
   font-weight: 600;
   cursor: pointer;
 }
 
 .family-tabs button.active {
-  background: #28669e;
-  color: #ffffff;
+  background: #372528 !important;
+  color: #FFFFFF !important;
+  border-color: #372528 !important;
 }
 
+/* Content */
 .family-content {
-  background: #ffffff;
+  background: #FFFFFF;
   padding: 25px;
   border-radius: 10px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border: 1px solid #E5E0E0;
+  box-shadow: 0 2px 8px rgba(55, 37, 40, 0.06);
 }
 
 .family-content h2 {
   margin: 0 0 22px;
-  color: #263b53;
+  color: #372528 !important;
   font-size: 21px;
 }
 
+/* Section Heading */
 .family-section-heading {
   display: flex;
   justify-content: space-between;
@@ -99,14 +107,15 @@
 .family-section-heading button,
 .family-edit-btn {
   padding: 9px 16px;
-  background: #28669e;
-  color: #ffffff;
+  background: #372528 !important;
+  color: #FFFFFF !important;
   border: none;
   border-radius: 5px;
   cursor: pointer;
   font-weight: 600;
 }
 
+/* Form */
 .family-form {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -121,33 +130,34 @@
 
 .family-form-group label {
   font-weight: 600;
-  color: #334155;
+  color: #372528 !important;
 }
 
 .family-form-group input,
 .family-form-group select {
   width: 100%;
   padding: 12px;
-  border: 1px solid #d5deea;
+  border: 1px solid #E5E0E0 !important;
   border-radius: 6px;
   font-size: 14px;
   box-sizing: border-box;
   outline: none;
-  background: #ffffff;
-  color: #263445;
+  background: #FFFFFF;
+  color: #372528 !important;
 }
 
 .family-form-group input:focus,
 .family-form-group select:focus {
-  border-color: #28669e;
+  border-color: #372528 !important;
 }
 
+/* Submit Button */
 .family-submit-btn {
   grid-column: 1 / -1;
   width: fit-content;
   padding: 12px 25px;
-  background: #28669e;
-  color: #ffffff;
+  background: #372528 !important;
+  color: #FFFFFF !important;
   border: none;
   border-radius: 6px;
   font-weight: 600;
@@ -158,12 +168,16 @@
 .family-section-heading button:hover,
 .family-edit-btn:hover,
 .family-back-btn:hover {
-  background: #1e507e;
+  background: #514044 !important;
 }
 
+/* Table */
 .family-table-wrap {
   width: 100%;
   overflow-x: auto;
+  background: #FFFFFF;
+  border: 1px solid #E5E0E0;
+  border-radius: 8px;
 }
 
 .family-table-wrap table {
@@ -175,7 +189,8 @@
 .family-table-wrap th,
 .family-table-wrap td {
   padding: 14px 12px;
-  border-bottom: 1px solid #e5eaf0;
+  border: none !important;
+  border-bottom: 1px solid #E5E0E0 !important;
   text-align: left;
   vertical-align: middle;
   overflow-wrap: anywhere;
@@ -183,41 +198,61 @@
 }
 
 .family-table-wrap th {
-  background: #e4effa;
-  color: #263b53;
+  background: #F1EBEB !important;
+  color: #372528 !important;
+  font-weight: 600;
 }
 
+.family-table-wrap td {
+  background: #FFFFFF;
+  color: #372528 !important;
+}
+
+.family-table-wrap tbody tr:hover td {
+  background: #F8F6F6 !important;
+}
+
+.family-table-wrap tr:last-child td {
+  border-bottom: none !important;
+}
+
+/* Permission Checkboxes */
 .family-table-wrap td input[type="checkbox"] {
   width: 17px;
   height: 17px;
-  accent-color: #28669e;
+  accent-color: #372528;
   cursor: pointer;
 }
 
+/* Empty State */
 .family-empty {
   padding: 25px;
   text-align: center;
-  color: #718096;
-  background: #f8fafc;
+  color: #8A777A !important;
+  background: #F1EBEB !important;
   border-radius: 7px;
 }
 
+/* Subheading */
 .family-subheading {
   margin-top: 30px !important;
+  color: #372528 !important;
 }
 
+/* Back Button */
 .family-back-btn {
   display: block;
   margin: 25px auto 0;
   padding: 12px 25px;
-  background: #28669e;
-  color: #ffffff;
+  background: #372528 !important;
+  color: #FFFFFF !important;
   border: none;
   border-radius: 6px;
   font-weight: 600;
   cursor: pointer;
 }
 
+/* Responsive */
 @media (max-width: 768px) {
   .family-page {
     padding: 18px;

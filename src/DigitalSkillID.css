@@ -1,35 +1,38 @@
+```css
+/* Main Page */
 
 .skill-page {
   width: 100%;
   min-height: 100vh;
   padding: 30px;
-  background: #f4f6f9;
-  color: #263445;
+  background: #FFFFFF !important;
+  color: #372528 !important;
   box-sizing: border-box;
   font-family: Arial, sans-serif;
 }
 
 /* Header */
+
 .skill-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #ffffff;
+  background: #FFFFFF !important;
   padding: 25px;
   border-radius: 12px;
   margin-bottom: 25px;
-  border: 1px solid #e5e9ef;
+  border: 1px solid #E5E0E0 !important;
 }
 
 .skill-header h1 {
   margin: 0 0 10px;
   font-size: 26px;
-  color: #243447;
+  color: #372528 !important;
 }
 
 .skill-header p {
   margin: 0;
-  color: #718096;
+  color: #8A777A !important;
 }
 
 .skill-icon {
@@ -37,6 +40,7 @@
 }
 
 /* Statistics */
+
 .skill-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -45,26 +49,27 @@
 }
 
 .skill-stat {
-  background: #fff;
+  background: #FFFFFF !important;
   padding: 23px;
   border-radius: 12px;
-  border: 1px solid #e5e9ef;
-  box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+  border: 1px solid #E5E0E0 !important;
+  box-shadow: 0 3px 12px rgba(55, 37, 40, 0.06);
 }
 
 .skill-stat h3 {
   font-size: 29px;
-  color: #2563a6;
+  color: #372528 !important;
   margin: 0 0 8px;
 }
 
 .skill-stat p {
-  color: #718096;
+  color: #8A777A !important;
   margin: 0;
   font-size: 14px;
 }
 
 /* Toolbar */
+
 .skill-toolbar {
   display: flex;
   justify-content: space-between;
@@ -74,58 +79,76 @@
 }
 
 .skill-toolbar h2 {
-  color: #263445;
+  color: #372528 !important;
   font-size: 21px;
 }
 
 .skill-toolbar input {
   width: 280px;
   padding: 12px 15px;
-  border: 1px solid #dce2e9;
-  border-radius: 7px;
+  border: 1px solid #E5E0E0 !important;
+  border-radius: 10px !important;
   outline: none;
   font-size: 14px;
+  background: #FFFFFF !important;
+  color: #372528 !important;
+}
+
+.skill-toolbar input::placeholder {
+  color: #8A777A !important;
 }
 
 .skill-toolbar input:focus {
-  border-color: #3678b9;
+  border-color: #372528 !important;
+  box-shadow: 0 0 0 3px rgba(55, 37, 40, 0.10);
 }
 
 /* Table */
+
 .skill-table-wrapper {
   width: 100%;
   overflow-x: auto;
-  background: #fff;
+  background: #FFFFFF !important;
   border-radius: 12px;
-  border: 1px solid #e5e9ef;
+  border: 1px solid #E5E0E0 !important;
 }
 
 .skill-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: collapse !important;
+  border-spacing: 0 !important;
   min-width: 700px;
+  table-layout: fixed !important;
 }
 
+/* Table Heading */
+
 .skill-table th {
-  background: #263b53;
-  color: white;
+  background: #F1EBEB !important;
+  color: #372528 !important;
   padding: 16px;
-  text-align: left;
+  text-align: center;
   font-size: 14px;
+  border: none !important;
+  border-bottom: 1px solid #E5E0E0 !important;
 }
 
 .skill-table td {
   padding: 16px;
-  border-bottom: 1px solid #edf0f4;
-  color: #526174;
+  border: none !important;
+  border-bottom: 1px solid #E5E0E0 !important;
+  color: #372528 !important;
   font-size: 14px;
+  background: #FFFFFF !important;
+  text-align: center;
 }
 
-.skill-table tr:hover {
-  background: #f7f9fc;
+.skill-table tr:hover td {
+  background: #F8F6F6 !important;
 }
 
 /* Status */
+
 .skill-status {
   display: inline-block;
   padding: 6px 12px;
@@ -135,39 +158,41 @@
 }
 
 .skill-status.verified {
-  background: #d9f3e4;
-  color: #16834a;
+  background: #E5F1E9 !important;
+  color: #477A59 !important;
 }
 
 .skill-status.pending {
-  background: #fff1d5;
-  color: #a66b0b;
+  background: #F8F0E2 !important;
+  color: #99743D !important;
 }
 
 .skill-status.rejected {
-  background: #ffe0e0;
-  color: #c62828;
+  background: #F5E5E8 !important;
+  color: #A45D6A !important;
 }
 
 /* View Button */
+
 .skill-view-btn {
-  background: #28669e;
-  color: white;
-  border: none;
+  background: #372528 !important;
+  color: #FFFFFF !important;
+  border: none !important;
   padding: 9px 16px;
   border-radius: 7px;
   cursor: pointer;
 }
 
 .skill-view-btn:hover {
-  background: #1d4f7c;
+  background: #514044 !important;
 }
 
 /* Modal */
+
 .skill-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(20, 30, 45, 0.7);
+  background: rgba(55, 37, 40, 0.65) !important;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -178,7 +203,7 @@
 
 .skill-modal {
   position: relative;
-  background: #fff;
+  background: #FFFFFF !important;
   width: 480px;
   max-width: 100%;
   padding: 25px;
@@ -189,7 +214,7 @@
 }
 
 .skill-modal > h2 {
-  color: #263b53;
+  color: #372528 !important;
   margin-bottom: 20px;
 }
 
@@ -197,8 +222,8 @@
   position: absolute;
   right: 15px;
   top: 12px;
-  background: #edf1f5;
-  color: #263b53;
+  background: #F1EBEB !important;
+  color: #372528 !important;
   border: none;
   width: 32px;
   height: 32px;
@@ -208,9 +233,10 @@
 }
 
 /* Digital ID Card */
+
 .digital-card {
-  background: linear-gradient(135deg, #263b53, #3678b9);
-  color: white;
+  background: linear-gradient(135deg, #372528, #70585B) !important;
+  color: #FFFFFF !important;
   padding: 25px;
   border-radius: 13px;
 }
@@ -218,6 +244,7 @@
 .digital-card h3 {
   font-size: 17px;
   margin-bottom: 20px;
+  color: #FFFFFF;
 }
 
 .digital-avatar {
@@ -225,8 +252,8 @@
   height: 65px;
   margin: auto;
   border-radius: 50%;
-  background: #fff;
-  color: #28669e;
+  background: #FFFFFF;
+  color: #372528 !important;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -235,6 +262,7 @@
 
 .digital-card h2 {
   margin: 12px 0 5px;
+  color: #FFFFFF;
 }
 
 .digital-details {
@@ -251,8 +279,8 @@
 }
 
 .qr-placeholder {
-  background: #fff;
-  color: #263b53;
+  background: #FFFFFF !important;
+  color: #372528 !important;
   width: 115px;
   height: 95px;
   margin: 18px auto;
@@ -275,6 +303,7 @@
 }
 
 /* Modal Actions */
+
 .skill-modal-actions {
   display: flex;
   justify-content: center;
@@ -287,34 +316,35 @@
   border: none;
   padding: 11px 17px;
   border-radius: 7px;
-  color: white;
+  color: #FFFFFF !important;
   cursor: pointer;
   font-weight: 600;
 }
 
 .skill-download-btn {
-  background: #28669e;
+  background: #372528 !important;
 }
 
 .skill-approve-btn {
-  background: #159653;
+  background: #477A59 !important;
 }
 
 .skill-reject-btn {
-  background: #dc3545;
+  background: #A45D6A !important;
 }
 
 .skill-modal-actions button:hover {
   opacity: 0.85;
 }
 
-/* Back to Dashboard - Bottom */
+/* Back to Dashboard */
+
 .skill-back-btn {
   display: block;
   margin: 30px 0 10px auto;
-  background: #263b53;
-  color: #fff;
-  border: none;
+  background: #372528 !important;
+  color: #FFFFFF !important;
+  border: none !important;
   padding: 12px 22px;
   border-radius: 7px;
   font-size: 14px;
@@ -323,10 +353,57 @@
 }
 
 .skill-back-btn:hover {
-  background: #3678b9;
+  background: #514044 !important;
+}
+
+/* FIX TABLE COLUMN ALIGNMENT */
+
+.skill-table th,
+.skill-table td {
+  box-sizing: border-box !important;
+  text-align: center !important;
+  vertical-align: middle !important;
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
+}
+
+/* Location Column */
+
+.skill-table th:nth-child(4),
+.skill-table td:nth-child(4) {
+  width: 16% !important;
+  text-align: center !important;
+}
+
+/* Other Column Widths */
+
+.skill-table th:nth-child(1),
+.skill-table td:nth-child(1) {
+  width: 17% !important;
+}
+
+.skill-table th:nth-child(2),
+.skill-table td:nth-child(2) {
+  width: 19% !important;
+}
+
+.skill-table th:nth-child(3),
+.skill-table td:nth-child(3) {
+  width: 15% !important;
+}
+
+.skill-table th:nth-child(5),
+.skill-table td:nth-child(5) {
+  width: 15% !important;
+}
+
+.skill-table th:nth-child(6),
+.skill-table td:nth-child(6) {
+  width: 18% !important;
 }
 
 /* Responsive */
+
 @media (max-width: 768px) {
   .skill-page {
     padding: 15px;

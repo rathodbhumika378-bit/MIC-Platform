@@ -45,13 +45,14 @@ function CategoriesManagement() {
   );
 
   return (
-    <div className="users-management">
+    <div className="users-management categories-management">
       <div className="users-heading">
         <h2>Categories Management</h2>
         <p>Manage service categories on the MIC platform.</p>
       </div>
 
-      <div className="verification-panel">
+      {/* Add Category - Without Outer Box */}
+      <div className="category-add-section">
         <h3>Add New Category</h3>
 
         <form onSubmit={addCategory} className="category-form">
@@ -75,19 +76,18 @@ function CategoriesManagement() {
         </form>
       </div>
 
+      {/* All Categories - Existing Box Kept */}
       <div className="verification-panel">
         <div className="verification-toolbar">
           <h3>All Categories ({categories.length})</h3>
 
-         
-<input
-  id="category-search"
-  type="text"
-  placeholder="Search category..."
-  value={search}
-  onChange={(e) => setSearch(e.target.value)}
-/>
-
+          <input
+            id="category-search"
+            type="text"
+            placeholder="Search category..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
         </div>
 
         <div className="verification-table-wrapper">

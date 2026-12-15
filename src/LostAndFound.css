@@ -1,14 +1,15 @@
-
+/* Main Page */
 .lost-found-page {
   width: 100%;
   min-height: 100vh;
   padding: 30px;
-  background: #f4f6f9;
-  color: #263445;
+  background: #FFFFFF !important;
+  color: #372528 !important;
   box-sizing: border-box;
   font-family: Arial, sans-serif;
 }
 
+/* Header */
 .lost-found-header {
   display: flex;
   justify-content: space-between;
@@ -18,15 +19,16 @@
 
 .lost-found-header h1 {
   margin: 0;
-  color: #263b53;
+  color: #372528 !important;
   font-size: 28px;
 }
 
 .lost-found-header p {
-  color: #718096;
+  color: #8A777A !important;
   margin-top: 8px;
 }
 
+/* Statistics */
 .lost-found-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -35,60 +37,67 @@
 }
 
 .lost-found-stat-card {
-  background: #ffffff;
+  background: #FFFFFF;
   padding: 22px;
   border-radius: 10px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-  border-left: 4px solid #28669e;
+  box-shadow: 0 2px 8px rgba(55, 37, 40, 0.06);
+  border: 1px solid #E5E0E0;
+  border-left: 4px solid #372528;
 }
 
 .lost-found-stat-card h3 {
   margin: 0;
   font-size: 27px;
-  color: #28669e;
+  color: #372528 !important;
 }
 
 .lost-found-stat-card p {
   margin: 8px 0 0;
-  color: #64748b;
+  color: #8A777A !important;
 }
 
+/* Tabs */
 .lost-found-tabs {
   display: flex;
   gap: 12px;
   margin-bottom: 22px;
+  flex-wrap: wrap;
 }
 
 .lost-found-tabs button {
   padding: 12px 22px;
-  border: none;
+  border: 1px solid #E5E0E0 !important;
   border-radius: 6px;
-  background: #e4effa;
-  color: #28669e;
+  background: #F1EBEB !important;
+  color: #372528 !important;
   font-weight: 600;
   cursor: pointer;
 }
 
 .lost-found-tabs button.active {
-  background: #28669e;
-  color: #ffffff;
+  background: #372528 !important;
+  color: #FFFFFF !important;
+  border-color: #372528 !important;
 }
 
+/* Form and History */
 .lost-found-form-container,
 .lost-found-history {
-  background: #ffffff;
+  background: #FFFFFF;
   padding: 25px;
   border-radius: 10px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border: 1px solid #E5E0E0;
+  box-shadow: 0 2px 8px rgba(55, 37, 40, 0.06);
 }
 
 .lost-found-form-container h2,
 .lost-found-history h2 {
   margin: 0 0 22px;
-  color: #263b53;
+  color: #372528 !important;
   font-size: 21px;
 }
 
+/* Form */
 .lost-found-form {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -103,7 +112,7 @@
 
 .lost-found-form-group label {
   font-weight: 600;
-  color: #334155;
+  color: #372528 !important;
 }
 
 .lost-found-form-group input,
@@ -111,19 +120,19 @@
 .lost-found-form-group textarea {
   width: 100%;
   padding: 12px;
-  border: 1px solid #d5deea;
+  border: 1px solid #E5E0E0 !important;
   border-radius: 6px;
   font-size: 14px;
   box-sizing: border-box;
   outline: none;
-  background: #ffffff;
-  color: #263445;
+  background: #FFFFFF;
+  color: #372528 !important;
 }
 
 .lost-found-form-group input:focus,
 .lost-found-form-group select:focus,
 .lost-found-form-group textarea:focus {
-  border-color: #28669e;
+  border-color: #372528 !important;
 }
 
 .lost-found-form-group textarea {
@@ -131,21 +140,23 @@
   resize: vertical;
 }
 
+/* Photo Preview */
 .lost-found-photo-preview {
   width: 130px;
   height: 110px;
   object-fit: cover;
   border-radius: 7px;
   margin-top: 8px;
-  border: 1px solid #d5deea;
+  border: 1px solid #E5E0E0;
 }
 
+/* Submit Button */
 .lost-found-submit-btn {
   grid-column: 1 / -1;
   width: fit-content;
   padding: 12px 25px;
-  background: #28669e;
-  color: #ffffff;
+  background: #372528 !important;
+  color: #FFFFFF !important;
   border: none;
   border-radius: 6px;
   font-weight: 600;
@@ -153,20 +164,25 @@
 }
 
 .lost-found-submit-btn:hover {
-  background: #1e507e;
+  background: #514044 !important;
 }
 
+/* Empty State */
 .lost-found-empty {
   padding: 25px;
   text-align: center;
-  color: #718096;
-  background: #f8fafc;
+  color: #8A777A !important;
+  background: #F1EBEB !important;
   border-radius: 7px;
 }
 
+/* Table */
 .lost-found-table-wrap {
   width: 100%;
   overflow-x: auto;
+  background: #FFFFFF;
+  border: 1px solid #E5E0E0;
+  border-radius: 8px;
 }
 
 .lost-found-table-wrap table {
@@ -178,18 +194,35 @@
 .lost-found-table-wrap th,
 .lost-found-table-wrap td {
   padding: 14px 10px;
-  border-bottom: 1px solid #e5eaf0;
+  border: none !important;
+  border-bottom: 1px solid #E5E0E0 !important;
   text-align: left;
   vertical-align: middle;
   overflow-wrap: anywhere;
   font-size: 13px;
+  box-sizing: border-box;
 }
 
 .lost-found-table-wrap th {
-  background: #e4effa;
-  color: #263b53;
+  background: #F1EBEB !important;
+  color: #372528 !important;
+  font-weight: 600;
 }
 
+.lost-found-table-wrap td {
+  background: #FFFFFF;
+  color: #372528 !important;
+}
+
+.lost-found-table-wrap tbody tr:hover td {
+  background: #F8F6F6 !important;
+}
+
+.lost-found-table-wrap tr:last-child td {
+  border-bottom: none !important;
+}
+
+/* Table Column Widths */
 .lost-found-table-wrap th:nth-child(1),
 .lost-found-table-wrap td:nth-child(1) {
   width: 5%;
@@ -230,6 +263,7 @@
   width: 10%;
 }
 
+/* Table Photo */
 .lost-found-table-photo {
   width: 55px;
   height: 50px;
@@ -237,12 +271,13 @@
   border-radius: 5px;
 }
 
+/* Description */
 .lost-found-description {
   margin-top: 18px;
   padding: 15px;
-  background: #f4f7fb;
+  background: #F1EBEB !important;
   border-radius: 7px;
-  color: #334155;
+  color: #372528 !important;
 }
 
 .lost-found-description p {
@@ -250,12 +285,13 @@
   line-height: 1.5;
 }
 
+/* Back Button */
 .lost-found-back-btn {
   display: block;
   margin: 25px auto 0;
   padding: 12px 25px;
-  background: #28669e;
-  color: #ffffff;
+  background: #372528 !important;
+  color: #FFFFFF !important;
   border: none;
   border-radius: 6px;
   font-weight: 600;
@@ -263,9 +299,10 @@
 }
 
 .lost-found-back-btn:hover {
-  background: #1e507e;
+  background: #514044 !important;
 }
 
+/* Responsive */
 @media (max-width: 768px) {
   .lost-found-page {
     padding: 18px;

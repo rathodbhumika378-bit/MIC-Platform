@@ -1,11 +1,10 @@
-
 /* Main Page */
 .referral-page {
   width: 100%;
   min-height: 100vh;
   padding: 30px;
-  background: #f4f6f9;
-  color: #263445;
+  background: #FFFFFF !important;
+  color: #372528 !important;
   box-sizing: border-box;
   font-family: Arial, sans-serif;
 }
@@ -15,29 +14,29 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #ffffff;
+  background: #FFFFFF !important;
   padding: 25px;
   border-radius: 12px;
   margin-bottom: 25px;
-  border: 1px solid #e5e9ef;
+  border: 1px solid #E5E0E0 !important;
 }
 
 .referral-header h1 {
   margin: 0 0 10px;
   font-size: 26px;
-  color: #243447;
+  color: #372528 !important;
 }
 
 .referral-header p {
   margin: 0;
-  color: #718096;
+  color: #8A777A !important;
 }
 
 /* Back Button */
 .referral-back {
-  background: #263b53 !important;
-  color: #ffffff !important;
-  border: none;
+  background: #372528 !important;
+  color: #FFFFFF !important;
+  border: none !important;
   padding: 12px 22px;
   border-radius: 7px;
   font-size: 14px;
@@ -46,20 +45,21 @@
 }
 
 .referral-back:hover {
-  background: #3678b9 !important;
+  background: #514044 !important;
 }
 
 /* Cards */
 .referral-card {
-  background: #ffffff;
+  background: #FFFFFF !important;
   padding: 25px;
   border-radius: 12px;
-  border: 1px solid #e5e9ef;
+  border: 1px solid #E5E0E0 !important;
   margin-bottom: 25px;
+  box-shadow: 0 3px 12px rgba(55, 37, 40, 0.06);
 }
 
 .referral-card h2 {
-  color: #263b53;
+  color: #372528 !important;
   font-size: 21px;
   margin: 0 0 20px;
 }
@@ -69,22 +69,22 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #f4f6f9;
+  background: #F1EBEB !important;
   padding: 18px;
-  border: 1px solid #e5e9ef;
+  border: 1px solid #E5E0E0 !important;
   border-radius: 9px;
   margin-bottom: 20px;
 }
 
 .referral-code-box p,
 .referral-link-box p {
-  color: #718096;
+  color: #8A777A !important;
   margin: 0 0 8px;
   font-size: 14px;
 }
 
 .referral-code-box h3 {
-  color: #2563a6;
+  color: #372528 !important;
   margin: 0;
   font-size: 23px;
 }
@@ -105,20 +105,21 @@
   flex: 1;
   min-width: 200px;
   padding: 12px 15px;
-  border: 1px solid #dce2e9;
-  border-radius: 7px;
+  border: 1px solid #E5E0E0 !important;
+  border-radius: 9px !important;
   outline: none;
   font-size: 14px;
   font-family: Arial, sans-serif;
   box-sizing: border-box;
-  color: #526174;
+  color: #372528 !important;
+  background: #FFFFFF !important;
 }
 
 /* Buttons */
 .referral-page button {
-  background: #263b53;
-  color: white;
-  border: none;
+  background: #372528 !important;
+  color: #FFFFFF !important;
+  border: none !important;
   padding: 12px 22px;
   border-radius: 7px;
   font-size: 14px;
@@ -127,7 +128,7 @@
 }
 
 .referral-page button:hover {
-  background: #3678b9;
+  background: #514044 !important;
 }
 
 /* Invitation Form */
@@ -142,18 +143,25 @@
   flex: 1;
   min-width: 200px;
   padding: 12px 15px;
-  border: 1px solid #dce2e9;
-  border-radius: 7px;
+  border: 1px solid #E5E0E0 !important;
+  border-radius: 9px !important;
   outline: none;
   font-size: 14px;
   font-family: Arial, sans-serif;
   box-sizing: border-box;
-  color: #526174;
+  color: #372528 !important;
+  background: #FFFFFF !important;
+}
+
+.referral-form input::placeholder,
+.referral-link-box input::placeholder {
+  color: #8A777A !important;
 }
 
 .referral-form input:focus,
 .referral-link-box input:focus {
-  border-color: #3678b9;
+  border-color: #372528 !important;
+  box-shadow: 0 0 0 3px rgba(55, 37, 40, 0.10);
 }
 
 /* Statistics */
@@ -165,21 +173,21 @@
 }
 
 .referral-stat-card {
-  background: #ffffff;
+  background: #FFFFFF !important;
   padding: 23px;
   border-radius: 12px;
-  border: 1px solid #e5e9ef;
-  box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+  border: 1px solid #E5E0E0 !important;
+  box-shadow: 0 3px 12px rgba(55, 37, 40, 0.06);
 }
 
 .referral-stat-card h1 {
   font-size: 29px;
-  color: #2563a6;
+  color: #372528 !important;
   margin: 0 0 8px;
 }
 
 .referral-stat-card h3 {
-  color: #718096;
+  color: #8A777A !important;
   margin: 0;
   font-size: 14px;
   font-weight: 500;
@@ -189,46 +197,82 @@
 .referral-table-wrapper {
   width: 100%;
   overflow-x: auto;
-  background: #fff;
-  border: 1px solid #e5e9ef;
+  background: #FFFFFF !important;
+  border: 1px solid #E5E0E0 !important;
   border-radius: 9px;
 }
 
 .referral-table {
   width: 100%;
-  border-collapse: collapse;
+  table-layout: fixed;
+  border-collapse: collapse !important;
+  border-spacing: 0 !important;
   min-width: 500px;
 }
 
+/* Table Heading */
 .referral-table th {
-  background: #e4effa;
-  color: #263b53;
-  padding: 15px;
-  text-align: left;
+  background: #F1EBEB !important;
+  color: #372528 !important;
+  padding: 15px 20px;
+  text-align: left !important;
   font-size: 14px;
   font-weight: 600;
+  border: none !important;
+  border-bottom: 1px solid #E5E0E0 !important;
 }
 
 .referral-table td {
-  color: #526174;
-  padding: 14px 15px;
-  border-bottom: 1px solid #e5e9ef;
+  background: #FFFFFF !important;
+  color: #372528 !important;
+  padding: 15px 20px;
+  text-align: left !important;
+  vertical-align: middle;
+  border: none !important;
+  border-bottom: 1px solid #E5E0E0 !important;
   font-size: 14px;
+  box-sizing: border-box;
 }
 
 .referral-table tr:last-child td {
-  border-bottom: none;
+  border-bottom: none !important;
 }
 
-.referral-table tbody tr:hover {
-  background: #f7f9fc;
+.referral-table tbody tr:hover td {
+  background: #F8F6F6 !important;
+}
+
+/* Column Width */
+.referral-table th:nth-child(1),
+.referral-table td:nth-child(1) {
+  width: 9%;
+}
+
+.referral-table th:nth-child(2),
+.referral-table td:nth-child(2) {
+  width: 23%;
+}
+
+.referral-table th:nth-child(3),
+.referral-table td:nth-child(3) {
+  width: 29%;
+}
+
+.referral-table th:nth-child(4),
+.referral-table td:nth-child(4) {
+  width: 20%;
+}
+
+.referral-table th:nth-child(5),
+.referral-table td:nth-child(5) {
+  width: 19%;
 }
 
 /* Referral Status */
 .referral-completed {
   display: inline-block;
-  background: #e1f5e8;
-  color: #25834a;
+  background: #E5F1E9 !important;
+  color: #477A59 !important;
   padding: 6px 12px;
   border-radius: 20px;
   font-size: 12px;
@@ -237,8 +281,8 @@
 
 .referral-pending {
   display: inline-block;
-  background: #fff2d9;
-  color: #b7791f;
+  background: #F8F0E2 !important;
+  color: #99743D !important;
   padding: 6px 12px;
   border-radius: 20px;
   font-size: 12px;
@@ -288,49 +332,4 @@
     align-items: flex-start;
     gap: 15px;
   }
-}
-
-
-
-
-
-/* Fix Referral Table Alignment */
-.referral-table {
-  width: 100%;
-  table-layout: fixed;
-  border-collapse: collapse;
-}
-
-.referral-table th,
-.referral-table td {
-  text-align: left !important;
-  padding: 15px 20px;
-  vertical-align: middle;
-  box-sizing: border-box;
-}
-
-/* Column Width */
-.referral-table th:nth-child(1),
-.referral-table td:nth-child(1) {
-  width: 9%;
-}
-
-.referral-table th:nth-child(2),
-.referral-table td:nth-child(2) {
-  width: 23%;
-}
-
-.referral-table th:nth-child(3),
-.referral-table td:nth-child(3) {
-  width: 29%;
-}
-
-.referral-table th:nth-child(4),
-.referral-table td:nth-child(4) {
-  width: 20%;
-}
-
-.referral-table th:nth-child(5),
-.referral-table td:nth-child(5) {
-  width: 19%;
 }

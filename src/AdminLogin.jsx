@@ -1,5 +1,5 @@
-
 import React, { useState } from "react"
+
 function AdminLogin({ onLogin }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -75,7 +75,7 @@ function AdminLogin({ onLogin }) {
 const styles = {
   container: {
     minHeight: "100vh",
-    background: "#F8F2F4",
+    background: "#FFFFFF",
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
@@ -88,17 +88,17 @@ const styles = {
     background: "#FFFFFF",
     padding: "40px 35px",
     borderRadius: "16px",
-    boxShadow: "0 8px 30px rgba(73,55,71,0.12)",
+    boxShadow: "0 8px 30px rgba(55,37,40,0.10)",
   },
   logo: {
     textAlign: "center",
     fontSize: "34px",
     fontWeight: "bold",
-    color: "#493747",
+    color: "#372528",
   },
   subtitle: {
     textAlign: "center",
-    color: "#8D858B",
+    color: "#8A777A",
     fontSize: "11px",
     letterSpacing: "3px",
     marginTop: "4px",
@@ -107,8 +107,8 @@ const styles = {
     width: "65px",
     height: "65px",
     borderRadius: "50%",
-    background: "#EBD6DC",
-    color: "#674D66",
+    background: "#F1EBEB",
+    color: "#372528",
     display: "grid",
     placeItems: "center",
     fontSize: "30px",
@@ -116,18 +116,18 @@ const styles = {
   },
   heading: {
     textAlign: "center",
-    color: "#493747",
+    color: "#372528",
     marginBottom: "8px",
   },
   description: {
     textAlign: "center",
-    color: "#8D858B",
+    color: "#8A777A",
     fontSize: "13px",
     marginBottom: "30px",
   },
   label: {
     display: "block",
-    color: "#493747",
+    color: "#372528",
     fontSize: "13px",
     fontWeight: "bold",
     marginBottom: "8px",
@@ -136,14 +136,14 @@ const styles = {
   input: {
     width: "100%",
     padding: "13px",
-    border: "1px solid #EBD6DC",
+    border: "1px solid #E5E0E0",
     borderRadius: "8px",
     outline: "none",
     fontSize: "14px",
   },
   passwordBox: {
     display: "flex",
-    border: "1px solid #EBD6DC",
+    border: "1px solid #E5E0E0",
     borderRadius: "8px",
     overflow: "hidden",
   },
@@ -158,7 +158,7 @@ const styles = {
   showButton: {
     border: "none",
     background: "white",
-    color: "#674D66",
+    color: "#372528",
     padding: "0 12px",
     cursor: "pointer",
   },
@@ -168,7 +168,7 @@ const styles = {
     marginTop: "28px",
     border: "none",
     borderRadius: "8px",
-    background: "#674D66",
+    background: "#372528",
     color: "white",
     fontSize: "15px",
     fontWeight: "bold",
@@ -176,7 +176,7 @@ const styles = {
   },
   footer: {
     textAlign: "center",
-    color: "#8D858B",
+    color: "#8A777A",
     fontSize: "11px",
     lineHeight: "1.8",
     marginTop: "28px",

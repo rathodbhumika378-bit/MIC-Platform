@@ -1,6 +1,6 @@
-
 import React, { useState } from "react";
 import "./App.css";
+import "./MICHome.css";
 
 import UsersManagement from "./UsersManagement";
 import WorkerVerification from "./WorkerVerification";
@@ -23,171 +23,256 @@ function AdminDashboard({
   onOpenReferral,
   onOpenCommunityHelp,
   onOpenLostAndFound,
-  onOpenFamilyAccount
+  onOpenFamilyAccount,
+  onOpenWorkerSafety
 }) {
-  const [activePage, setActivePage] = useState("Dashboard");
+  const [activePage, setActivePage] = useState("Home");
+  const [searchText, setSearchText] = useState("");
 
-  const menuItems = [
-    "Dashboard",
-    "Users & Businesses",
-    "Worker Verification",
-    "Categories",
-    "Jobs",
-    "Bookings",
-    "Content Moderation",
-    "Reports & Complaints",
-    "Learning & Certificates",
-    "Community",
-    "Notifications",
-    "Activity Logs",
-    "Security Settings",
+  const adminFeatures = [
+    { name: "Users & Businesses", icon: "👥", description: "Manage users and businesses" },
+    { name: "Worker Verification", icon: "🛡️", description: "Verify worker details" },
+    { name: "Categories", icon: "📂", description: "Manage service categories" },
+    { name: "Jobs", icon: "💼", description: "Manage job listings" },
+    { name: "Bookings", icon: "📅", description: "Manage service bookings" },
+    { name: "Content Moderation", icon: "🎬", description: "Manage platform content" },
+    { name: "Reports & Complaints", icon: "📋", description: "Manage complaints and reports" },
+    { name: "Learning & Certificates", icon: "🏆", description: "Manage certificates" },
+    { name: "Community", icon: "🤝", description: "Manage community activities" },
+    { name: "Notifications", icon: "🔔", description: "Manage notifications" },
+    { name: "Activity Logs", icon: "📊", description: "View platform activities" },
+    { name: "Security Settings", icon: "⚙️", description: "Manage security settings" }
   ];
+
+  const micFeatures = [
+    { name: "Digital Skills", icon: "📚", description: "Digital skills and worker information", action: onOpenDigitalSkill },
+    { name: "Before & After Gallery", icon: "🖼️", description: "Showcase completed projects", action: onOpenGallery },
+    { name: "Learning Academy", icon: "🎓", description: "Courses, lessons and quizzes", action: onOpenLearningAcademy },
+    { name: "Referral Management", icon: "🎁", description: "Manage referrals and invitations", action: onOpenReferral },
+    { name: "Community Help", icon: "🤝", description: "Community support and assistance", action: onOpenCommunityHelp },
+    { name: "Lost and Found", icon: "🔍", description: "Manage lost and found items", action: onOpenLostAndFound },
+    { name: "Family Account", icon: "👨‍👩‍👧", description: "Manage family members and services", action: onOpenFamilyAccount },
+    { name: "Worker Safety Check-in", icon: "🛡️", description: "Worker safety and check-ins", action: onOpenWorkerSafety }
+  ];
+
+  const allFeatures = [...adminFeatures, ...micFeatures];
 
   const stats = [
     { title: "Total Users", value: "0", icon: "👥" },
     { title: "Total Businesses", value: "0", icon: "🏢" },
     { title: "Pending Verification", value: "0", icon: "🛡️" },
-    { title: "Total Jobs", value: "0", icon: "💼" },
-    { title: "Total Bookings", value: "0", icon: "📅" },
-    { title: "Reports & Complaints", value: "0", icon: "📋" },
+    { title: "Total Jobs", value: "0", icon: "💼" }
   ];
 
-  const handleNavigation = (item) => {
-    setActivePage(item);
+  const openFeature = (feature) => {
+    if (feature.action) {
+      feature.action();
+    } else {
+      setActivePage(feature.name);
+    }
+  };
+
+  const handleSearch = (e) => {
+    setSearchText(e.target.value);
+    setActivePage("Explore");
+  };
+
+  const renderAdminModule = () => {
+    switch (activePage) {
+      case "Users & Businesses":
+        return <UsersManagement />;
+      case "Worker Verification":
+        return <WorkerVerification />;
+      case "Categories":
+        return <CategoriesManagement />;
+      case "Jobs":
+        return <JobsManagement />;
+      case "Bookings":
+        return <BookingsManagement />;
+      case "Content Moderation":
+        return <ContentModeration />;
+      case "Reports & Complaints":
+        return <ReportsComplaints />;
+      case "Learning & Certificates":
+        return <LearningCertificates />;
+      case "Community":
+        return <CommunityManagement />;
+      case "Notifications":
+        return <NotificationsManagement />;
+      case "Activity Logs":
+        return <ActivityLogs />;
+      case "Security Settings":
+        return <SecuritySettings />;
+      default:
+        return null;
+    }
+  };
+
+  const renderFeatureCards = (features) => {
+    const filteredFeatures = features.filter(feature =>
+      feature.name.toLowerCase().includes(searchText.toLowerCase())
+    );
+
+    return (
+      <section className="mic-feature-grid">
+        {filteredFeatures.map((feature) => (
+          <button
+            className="mic-feature-card"
+            key={feature.name}
+            onClick={() => openFeature(feature)}
+          >
+            <span className="mic-feature-icon">{feature.icon}</span>
+            <strong>{feature.name}</strong>
+            <p>{feature.description}</p>
+            <span className="feature-open">Open →</span>
+          </button>
+        ))}
+      </section>
+    );
   };
 
   return (
-    <div className="mic-admin">
+    <div className="mic-home">
 
-      <aside className="admin-sidebar">
+      {/* SIDEBAR */}
 
-        <div className="admin-brand">
-          <h2>MIC</h2>
-          <p>My Indian Club</p>
+      <aside className="mic-sidebar">
+
+        <div className="mic-logo">
+          MIC
+          <small>MY INDIAN CLUB</small>
         </div>
 
-        <div className="sidebar-label">MAIN MENU</div>
+        <nav className="mic-nav">
 
-        <nav className="admin-nav">
-          {menuItems.map((item) => (
+          {[
+            { name: "Home", icon: "🏠" },
+            { name: "Quick Access", icon: "⚡" },
+            { name: "Platform Overview", icon: "📊" },
+            { name: "Admin Management", icon: "⚙️" },
+            { name: "Explore", icon: "🔍" }
+          ].map((item) => (
             <button
-              key={item}
-              className={
-                activePage === item ? "nav-item active" : "nav-item"
-              }
-              onClick={() => handleNavigation(item)}
+              key={item.name}
+              className={activePage === item.name ? "active" : ""}
+              onClick={() => {
+                setActivePage(item.name);
+                setSearchText("");
+              }}
             >
-              {item === "Dashboard" ? "▦" : "›"}
-              <span>{item}</span>
+              <span className="nav-icon">{item.icon}</span>
+              <span>{item.name}</span>
             </button>
           ))}
+
+          <button
+            onClick={() => setActivePage("Notifications")}
+            className={activePage === "Notifications" ? "active" : ""}
+          >
+            <span className="nav-icon">🔔</span>
+            <span>Notifications</span>
+          </button>
+
+          <button onClick={onLogout}>
+            <span className="nav-icon">🚪</span>
+            <span>Logout</span>
+          </button>
+
         </nav>
 
-        {/* Separate Digital Skills Page */}
-        <button
-          className="nav-item"
-          onClick={onOpenDigitalSkill}
-        >
-          <span>📚</span>
-          <span>Digital Skills</span>
-        </button>
-
-        {/* Separate Before & After Gallery Page */}
-        <button
-          className="nav-item"
-          onClick={onOpenGallery}
-        >
-          <span>🖼️</span>
-          <span>Before & After Gallery</span>
-        </button>
-
-        {/* Separate Learning Academy Page */}
-        <button
-          className="nav-item"
-          onClick={onOpenLearningAcademy}
-        >
-          <span>🎓</span>
-          <span>Learning Academy</span>
-        </button>
-
-        {/* Separate Referral Management Page */}
-        <button
-          className="nav-item"
-          onClick={onOpenReferral}
-        >
-          <span>🎁</span>
-          <span>Referral Management</span>
-        </button>
-
-        {/* Separate Community Help Page */}
-        <button
-          className="nav-item"
-          onClick={onOpenCommunityHelp}
-        >
-          <span>🤝</span>
-          <span>Community Help</span>
-        </button>
-
-        {/* Separate Lost and Found Page */}
-        <button
-          className="nav-item"
-          onClick={onOpenLostAndFound}
-        >
-          <span>🔍</span>
-          <span>Lost and Found</span>
-        </button>
-
-        {/* Separate Family Account Page */}
-        <button
-          className="nav-item"
-          onClick={onOpenFamilyAccount}
-        >
-          <span>👨‍👩‍👧‍👦</span>
-          <span>Family Account</span>
-        </button>
-
-        <button className="logout-button" onClick={onLogout}>
-          ⇥ <span>Logout</span>
-        </button>
+        <div className="mic-sidebar-bottom">
+          <strong>MIC Administration</strong>
+          <p>Manage your platform</p>
+        </div>
 
       </aside>
 
-      <main className="admin-main">
+      {/* MAIN CONTENT */}
 
-        <header className="admin-topbar">
+      <main className="mic-content">
+
+        {/* TOPBAR */}
+
+        <header className="mic-topbar">
+
           <div>
-            <h1>{activePage}</h1>
-            <p>MIC Administration Panel</p>
+            <h2>{activePage === "Home" ? "MIC" : activePage}</h2>
+            <p>My Indian Club</p>
           </div>
 
-          <div className="admin-profile">
-            <div className="profile-avatar">A</div>
-            <div>
-              <strong>Administrator</strong>
-              <small>Admin</small>
-            </div>
+          <input
+            type="text"
+            className="mic-search"
+            placeholder="Search MIC features..."
+            value={searchText}
+            onChange={handleSearch}
+          />
+
+          <div className="mic-top-icons">
+            <span
+              title="Notifications"
+              onClick={() => setActivePage("Notifications")}
+            >
+              🔔
+            </span>
+            <span title="Administrator">👤</span>
           </div>
+
         </header>
 
-        {activePage === "Dashboard" ? (
+        {/* HOME */}
+
+        {activePage === "Home" && (
           <>
-            <section className="welcome-section">
-              <div>
-                <h2>Welcome to MIC Admin Panel!</h2>
-                <p>
-                  Manage users, workers, businesses and platform activities
-                  from one place.
-                </p>
-              </div>
-              <span className="welcome-icon">✦</span>
+            <section className="mic-welcome">
+              <h1>Welcome to MIC! 👋</h1>
+              <p>
+                Your My Indian Club platform. Manage services,
+                workers, businesses and community activities.
+              </p>
             </section>
 
-            <h2 className="section-heading">Platform Overview</h2>
+            <section className="mic-activity">
+              <h2>Recent Activity</h2>
 
-            <section className="stats-grid">
+              <div className="mic-empty-state">
+                <span>📂</span>
+                <h3>No activity available</h3>
+                <p>
+                  Platform activities will appear here after
+                  backend API integration.
+                </p>
+              </div>
+            </section>
+          </>
+        )}
+
+        {/* QUICK ACCESS */}
+
+        {activePage === "Quick Access" && (
+          <>
+            <section className="mic-welcome">
+              <h1>Quick Access</h1>
+              <p>Access MIC additional modules.</p>
+            </section>
+
+            {renderFeatureCards(micFeatures)}
+          </>
+        )}
+
+        {/* PLATFORM OVERVIEW */}
+
+        {activePage === "Platform Overview" && (
+          <>
+            <section className="mic-welcome">
+              <h1>Platform Overview</h1>
+              <p>Overview of MIC platform statistics.</p>
+            </section>
+
+            <section className="mic-stats-grid">
               {stats.map((stat) => (
-                <div className="stat-card" key={stat.title}>
-                  <div className="stat-icon">{stat.icon}</div>
+                <div className="mic-stat-card" key={stat.title}>
+                  <span>{stat.icon}</span>
                   <div>
                     <p>{stat.title}</p>
                     <h2>{stat.value}</h2>
@@ -195,92 +280,66 @@ function AdminDashboard({
                 </div>
               ))}
             </section>
-
-            <h2 className="section-heading">Admin Management</h2>
-
-            <section className="management-grid">
-              {menuItems.slice(1).map((item, index) => (
-                <button
-                  className="management-card"
-                  key={item}
-                  onClick={() => handleNavigation(item)}
-                >
-                  <span className="management-number">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <strong>{item}</strong>
-                  <span className="management-arrow">→</span>
-                </button>
-              ))}
-            </section>
-
-            <section className="activity-panel">
-              <div className="panel-heading">
-                <h2>Recent Activity</h2>
-                <span>Activity Logs</span>
-              </div>
-
-              <div className="empty-state">
-                <span>📂</span>
-                <h3>No activity available</h3>
-                <p>
-                  Platform activity records will appear here after backend
-                  integration.
-                </p>
-              </div>
-            </section>
           </>
+        )}
 
-        ) : activePage === "Users & Businesses" ? (
-          <UsersManagement />
+        {/* ADMIN MANAGEMENT */}
 
-        ) : activePage === "Worker Verification" ? (
-          <WorkerVerification />
+        {activePage === "Admin Management" && (
+          <>
+            <section className="mic-welcome">
+              <h1>Admin Management</h1>
+              <p>Manage MIC platform administration modules.</p>
+            </section>
 
-        ) : activePage === "Categories" ? (
-          <CategoriesManagement />
+            {renderFeatureCards(adminFeatures)}
+          </>
+        )}
 
-        ) : activePage === "Jobs" ? (
-          <JobsManagement />
+        {/* EXPLORE */}
 
-        ) : activePage === "Bookings" ? (
-          <BookingsManagement />
+        {activePage === "Explore" && (
+          <>
+            <section className="mic-welcome">
+              <h1>Explore MIC ✨</h1>
+              <p>Discover MIC features and administration modules.</p>
+            </section>
 
-        ) : activePage === "Content Moderation" ? (
-          <ContentModeration />
+            <h2 className="mic-section-title">MIC Features</h2>
+            {renderFeatureCards(micFeatures)}
 
-        ) : activePage === "Reports & Complaints" ? (
-          <ReportsComplaints />
+            <h2 className="mic-section-title">Admin Management</h2>
+            {renderFeatureCards(adminFeatures)}
+          </>
+        )}
 
-        ) : activePage === "Learning & Certificates" ? (
-          <LearningCertificates />
+        {/* SEARCH RESULTS */}
 
-        ) : activePage === "Community" ? (
-          <CommunityManagement />
-
-        ) : activePage === "Notifications" ? (
-          <NotificationsManagement />
-
-        ) : activePage === "Activity Logs" ? (
-          <ActivityLogs />
-
-        ) : activePage === "Security Settings" ? (
-          <SecuritySettings />
-
-        ) : (
-          <section className="module-panel">
-            <div className="module-icon">✦</div>
-            <h2>{activePage}</h2>
-            <p>
-              Manage {activePage.toLowerCase()} according to the MIC
-              requirements.
-            </p>
-            <p className="module-note">
-              This module's data and actions will be connected with Django
-              APIs.
-            </p>
+        {searchText && activePage === "Explore" && (
+          <section className="mic-search-results">
+            <h2>Search Results</h2>
+            {renderFeatureCards(allFeatures)}
           </section>
         )}
+
+        {/* ADMIN MODULE PAGES */}
+
+        {adminFeatures.some(feature => feature.name === activePage) && (
+  <section className="mic-module-content">
+
+    {renderAdminModule()}
+
+    <div className="module-back-wrapper">
+      <button
+        className="module-back-btn"
+        onClick={() => setActivePage("Admin Management")}
+      >
+        ← Back to Admin Management
+      </button>
+    </div>
+
+  </section>
+)}
 
       </main>
     </div>

@@ -1,36 +1,38 @@
-
+```css
 /* Main Page */
+
 .gallery-page {
   width: 100%;
   min-height: 100vh;
   padding: 30px;
-  background: #f4f6f9;
-  color: #263445;
+  background: #FFFFFF !important;
+  color: #372528 !important;
   box-sizing: border-box;
   font-family: Arial, sans-serif;
 }
 
 /* Header */
+
 .gallery-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #ffffff;
+  background: #FFFFFF !important;
   padding: 25px;
   border-radius: 12px;
   margin-bottom: 25px;
-  border: 1px solid #e5e9ef;
+  border: 1px solid #E5E0E0 !important;
 }
 
 .gallery-header h1 {
   margin: 0 0 10px;
   font-size: 26px;
-  color: #243447;
+  color: #372528 !important;
 }
 
 .gallery-header p {
   margin: 0;
-  color: #718096;
+  color: #8A777A !important;
 }
 
 .gallery-icon {
@@ -38,6 +40,7 @@
 }
 
 /* Statistics */
+
 .gallery-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -46,43 +49,45 @@
 }
 
 .gallery-stat {
-  background: #fff;
+  background: #FFFFFF !important;
   padding: 23px;
   border-radius: 12px;
-  border: 1px solid #e5e9ef;
-  box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+  border: 1px solid #E5E0E0 !important;
+  box-shadow: 0 3px 12px rgba(55, 37, 40, 0.06);
 }
 
 .gallery-stat h3 {
   font-size: 29px;
-  color: #2563a6;
+  color: #372528 !important;
   margin: 0 0 8px;
 }
 
 .gallery-stat p {
-  color: #718096;
+  color: #8A777A !important;
   margin: 0;
   font-size: 14px;
 }
 
 /* Form Card */
+
 .gallery-form-card {
-  background: #fff;
+  background: #FFFFFF !important;
   padding: 25px;
   border-radius: 12px;
-  border: 1px solid #e5e9ef;
+  border: 1px solid #E5E0E0 !important;
   margin-bottom: 25px;
-  box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+  box-shadow: 0 3px 12px rgba(55, 37, 40, 0.05);
 }
 
 .gallery-form-card h2,
 .gallery-section h2 {
-  color: #263b53;
+  color: #372528 !important;
   font-size: 21px;
   margin: 0 0 20px;
 }
 
 /* Form Groups */
+
 .gallery-form-group {
   display: flex;
   flex-direction: column;
@@ -90,7 +95,7 @@
 }
 
 .gallery-form-group label {
-  color: #263445;
+  color: #372528 !important;
   font-size: 14px;
   font-weight: 600;
   margin-bottom: 8px;
@@ -101,13 +106,14 @@
 .gallery-form-group textarea {
   width: 100%;
   padding: 12px 15px;
-  border: 1px solid #dce2e9;
-  border-radius: 7px;
+  border: 1px solid #E5E0E0 !important;
+  border-radius: 9px !important;
   outline: none;
   font-size: 14px;
   font-family: Arial, sans-serif;
   box-sizing: border-box;
-  color: #526174;
+  color: #372528 !important;
+  background: #FFFFFF !important;
 }
 
 .gallery-form-group textarea {
@@ -118,10 +124,12 @@
 .gallery-form-group input:focus,
 .gallery-form-group select:focus,
 .gallery-form-group textarea:focus {
-  border-color: #3678b9;
+  border-color: #372528 !important;
+  box-shadow: 0 0 0 3px rgba(55, 37, 40, 0.10);
 }
 
 /* Upload Grid */
+
 .gallery-upload-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -130,23 +138,23 @@
 }
 
 .gallery-upload-box {
-  background: #f7f9fc;
-  border: 1px solid #e5e9ef;
+  background: #F1EBEB !important;
+  border: 1px solid #E5E0E0 !important;
   border-radius: 12px;
   padding: 20px;
   text-align: center;
 }
 
 .gallery-upload-box h3 {
-  color: #263b53;
+  color: #372528 !important;
   font-size: 16px;
   margin: 0 0 15px;
 }
 
 .gallery-upload-label {
   display: inline-block;
-  background: #28669e;
-  color: white;
+  background: #372528 !important;
+  color: #FFFFFF !important;
   padding: 11px 17px;
   border-radius: 7px;
   cursor: pointer;
@@ -155,7 +163,7 @@
 }
 
 .gallery-upload-label:hover {
-  background: #1d4f7c;
+  background: #514044 !important;
 }
 
 .gallery-upload-box img {
@@ -165,14 +173,15 @@
   object-fit: cover;
   border-radius: 9px;
   margin-top: 15px;
-  border: 1px solid #e5e9ef;
+  border: 1px solid #E5E0E0 !important;
 }
 
 /* Add Button */
+
 .gallery-add-btn {
-  background: #263b53;
-  color: white;
-  border: none;
+  background: #372528 !important;
+  color: #FFFFFF !important;
+  border: none !important;
   padding: 12px 22px;
   border-radius: 7px;
   font-size: 14px;
@@ -181,25 +190,27 @@
 }
 
 .gallery-add-btn:hover {
-  background: #3678b9;
+  background: #514044 !important;
 }
 
 /* Gallery Section */
+
 .gallery-section {
-  background: #fff;
+  background: #FFFFFF !important;
   padding: 25px;
   border-radius: 12px;
-  border: 1px solid #e5e9ef;
+  border: 1px solid #E5E0E0 !important;
   margin-bottom: 25px;
 }
 
 .gallery-empty {
-  color: #718096;
+  color: #8A777A !important;
   font-size: 14px;
   padding: 15px 0;
 }
 
 /* Project Grid */
+
 .gallery-project-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -207,23 +218,23 @@
 }
 
 .gallery-project-card {
-  background: #fff;
-  border: 1px solid #e5e9ef;
+  background: #FFFFFF !important;
+  border: 1px solid #E5E0E0 !important;
   border-radius: 12px;
   padding: 20px;
-  box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+  box-shadow: 0 3px 12px rgba(55, 37, 40, 0.05);
 }
 
 .gallery-project-card h3 {
-  color: #263b53;
+  color: #372528 !important;
   font-size: 18px;
   margin: 0 0 12px;
 }
 
 .gallery-category {
   display: inline-block;
-  background: #e4effa;
-  color: #28669e;
+  background: #F1EBEB !important;
+  color: #372528 !important;
   padding: 6px 12px;
   border-radius: 20px;
   font-size: 12px;
@@ -232,6 +243,7 @@
 }
 
 /* Before After Photos */
+
 .gallery-photo-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -244,7 +256,7 @@
 }
 
 .gallery-photo-grid p {
-  color: #263b53;
+  color: #372528 !important;
   font-size: 13px;
   font-weight: bold;
   margin: 0 0 8px;
@@ -255,17 +267,18 @@
   height: 170px;
   object-fit: cover;
   border-radius: 9px;
-  border: 1px solid #e5e9ef;
+  border: 1px solid #E5E0E0 !important;
 }
 
 .gallery-description {
-  color: #718096;
+  color: #8A777A !important;
   font-size: 14px;
   line-height: 1.6;
   margin: 15px 0;
 }
 
 /* Card Actions */
+
 .gallery-card-actions {
   display: flex;
   gap: 10px;
@@ -274,9 +287,9 @@
 }
 
 .gallery-card-actions button {
-  background: #28669e;
-  color: white;
-  border: none;
+  background: #372528 !important;
+  color: #FFFFFF !important;
+  border: none !important;
   padding: 10px 15px;
   border-radius: 7px;
   font-size: 13px;
@@ -285,14 +298,15 @@
 }
 
 .gallery-card-actions button:hover {
-  background: #1d4f7c;
+  background: #514044 !important;
 }
 
 /* Portfolio Badge */
+
 .portfolio-badge {
   display: inline-block;
-  background: #d9f3e4;
-  color: #16834a;
+  background: #E5F1E9 !important;
+  color: #477A59 !important;
   padding: 7px 13px;
   border-radius: 20px;
   font-size: 12px;
@@ -301,10 +315,11 @@
 }
 
 /* Comparison Modal */
+
 .gallery-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(20, 30, 45, 0.7);
+  background: rgba(55, 37, 40, 0.65) !important;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -315,7 +330,7 @@
 
 .gallery-modal {
   position: relative;
-  background: #fff;
+  background: #FFFFFF !important;
   width: 700px;
   max-width: 100%;
   padding: 25px;
@@ -325,17 +340,17 @@
   overflow-y: auto;
 }
 
+.gallery-modal h2,
+.gallery-modal h3 {
+  color: #372528 !important;
+}
+
 .gallery-modal h2 {
-  color: #263b53;
   margin-bottom: 15px;
 }
 
-.gallery-modal h3 {
-  color: #263b53;
-}
-
 .gallery-modal p {
-  color: #718096;
+  color: #8A777A !important;
   line-height: 1.6;
 }
 
@@ -343,8 +358,8 @@
   position: absolute;
   right: 15px;
   top: 12px;
-  background: #edf1f5;
-  color: #263b53;
+  background: #F1EBEB !important;
+  color: #372528 !important;
   border: none;
   width: 32px;
   height: 32px;
@@ -354,6 +369,7 @@
 }
 
 /* Comparison Images */
+
 .gallery-comparison {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -366,10 +382,28 @@
   height: 250px;
   object-fit: cover;
   border-radius: 9px;
-  border: 1px solid #e5e9ef;
+  border: 1px solid #E5E0E0 !important;
+}
+
+/* Back to Dashboard */
+
+.gallery-back-btn {
+  background: #372528 !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  padding: 12px 22px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gallery-back-btn:hover {
+  background: #514044 !important;
 }
 
 /* Responsive */
+
 @media (max-width: 768px) {
   .gallery-page {
     padding: 15px;
@@ -409,22 +443,4 @@
   .gallery-card-actions button {
     width: 100%;
   }
-}
-
-
-
-
-.gallery-back-btn {
-  background: #263b53 !important;
-  color: #ffffff !important;
-  border: none;
-  padding: 12px 22px;
-  border-radius: 7px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.gallery-back-btn:hover {
-  background: #3678b9 !important;
 }

@@ -9,6 +9,7 @@ import ReferralManagement from "./ReferralManagement";
 import CommunityHelp from "./CommunityHelp";
 import LostAndFound from "./LostAndFound";
 import FamilyAccount from "./FamilyAccount";
+import WorkerSafetyCheckIn from "./WorkerSafetyCheckIn";
 
 function getCurrentPage() {
   const path = window.location.pathname;
@@ -20,6 +21,7 @@ function getCurrentPage() {
   if (path === "/community-help") return "CommunityHelp";
   if (path === "/lost-and-found") return "LostAndFound";
   if (path === "/family-account") return "FamilyAccount";
+  if (path === "/worker-safety-check-in") return "WorkerSafetyCheckIn";
 
   return "Dashboard";
 }
@@ -96,6 +98,10 @@ function App() {
     return <FamilyAccount onBack={goToDashboard} />;
   }
 
+  if (currentPage === "WorkerSafetyCheckIn") {
+    return <WorkerSafetyCheckIn onBack={goToDashboard} />;
+  }
+
   return (
     <AdminDashboard
       onLogout={() => {
@@ -122,6 +128,9 @@ function App() {
       }
       onOpenFamilyAccount={() =>
         navigate("/family-account", "FamilyAccount")
+      }
+      onOpenWorkerSafety={() =>
+        navigate("/worker-safety-check-in", "WorkerSafetyCheckIn")
       }
     />
   );
