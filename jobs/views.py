@@ -46,6 +46,14 @@ class JobViewSet(viewsets.ModelViewSet):
 
         serializer.save()
 
+    def perform_destroy(self, instance):
+        if instance.customer_id != self.request.user.id:
+            raise PermissionDenied(
+                "You can delete only your own jobs."
+            )
+
+        instance.delete()
+
 
 class BookingViewSet(viewsets.ModelViewSet):
     serializer_class = BookingSerializer
