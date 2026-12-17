@@ -1,7 +1,9 @@
+
 from rest_framework import viewsets, permissions, filters
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.exceptions import PermissionDenied
+from rest_framework.parsers import MultiPartParser, FormParser
 
 from .models import (
     Category,
@@ -49,6 +51,7 @@ class WorkerProfileViewSet(viewsets.ModelViewSet):
         category = self.request.query_params.get("category")
         city = self.request.query_params.get("city")
         available = self.request.query_params.get("available")
+        verified = self.request.query_params.get("is_verified")
 
         if category:
             queryset = queryset.filter(category_id=category)
@@ -59,6 +62,11 @@ class WorkerProfileViewSet(viewsets.ModelViewSet):
         if available is not None:
             queryset = queryset.filter(
                 is_available=available.lower() == "true"
+            )
+
+        if verified is not None:
+            queryset = queryset.filter(
+                is_verified=verified.lower() == "true"
             )
 
         return queryset
@@ -143,6 +151,7 @@ class BusinessProfileViewSet(viewsets.ModelViewSet):
 class PortfolioViewSet(viewsets.ModelViewSet):
     serializer_class = WorkerPortfolioSerializer
     permission_classes = [permissions.IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser]
 
     def get_queryset(self):
         return WorkerPortfolio.objects.filter(
@@ -150,8 +159,18 @@ class PortfolioViewSet(viewsets.ModelViewSet):
         )
 
     def perform_create(self, serializer):
-        profile = WorkerProfile.objects.get(
-            user=self.request.user
-        )
+        if self.request.user.role != "worker":
+            raise PermissionDenied(
+                "Only workers can upload portfolio images."
+            )
+
+        try:
+            profile = WorkerProfile.objects.get(
+                user=self.request.user
+            )
+        except WorkerProfile.DoesNotExist:
+            raise PermissionDenied(
+                "Please create your worker profile first."
+            )
 
         serializer.save(worker=profile)
