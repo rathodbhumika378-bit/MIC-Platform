@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import API from "./api";
+import React, { useState, useEffect } from "react";
 import LocationMap from "./LocationMap.jsx";
 import InstagramProfile from "./instagramProfile.jsx";
 import "./App.css";
@@ -184,16 +185,155 @@ export default function App() {
   const [lang, setLang] = useState("en");
   const t = translations[lang] || translations.en;
 
-  // Navigation & Auth State
-  const [activeTab, setActiveTab] = useState("home"); // home | workers | location | community | reels | learning | profile | admin | auth
-  const [currentUser, setCurrentUser] = useState({
-    name: "Rahi Patel",
-    handle: "rahip742",
-    role: "Customer",
-    city: "Ahmedabad",
-  });
+  // Navigation
+  const [activeTab, setActiveTab] = useState("home");
+
+  // Authentication
+  const [currentUser, setCurrentUser] = useState(null);
   const [authMode, setAuthMode] = useState("login");
-  const [authForm, setAuthForm] = useState({ name: "", email: "", password: "", role: "Customer" });
+
+  const [authForm, setAuthForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+    phone: "",
+    city: "",
+    role: "customer",
+  });
+
+  const [authLoading, setAuthLoading] = useState(false);
+  const [authError, setAuthError] = useState("");
+  const [authSuccess, setAuthSuccess] = useState("");
+
+  // Restore login after page refresh
+  useEffect(() => {
+    const token = localStorage.getItem("micAccessToken");
+
+    if (!token) return;
+
+    API.get("me/")
+      .then((response) => {
+        const user = response.data;
+
+        setCurrentUser({
+          name: user.username,
+          handle: user.username,
+          role: user.role,
+          city: user.city,
+          email: user.email,
+          phone: user.phone,
+        });
+      })
+      .catch(() => {
+        localStorage.removeItem("micAccessToken");
+        localStorage.removeItem("micRefreshToken");
+        setCurrentUser(null);
+      });
+  }, []);
+
+  // Login and Registration API
+  const handleAuthSubmit = async (e) => {
+    e.preventDefault();
+
+    setAuthLoading(true);
+    setAuthError("");
+    setAuthSuccess("");
+
+    try {
+      if (authMode === "register") {
+        await API.post("register/", {
+          username: authForm.name.trim().replace(/\s+/g, "_"),
+          email: authForm.email.trim().toLowerCase(),
+          password: authForm.password,
+          phone: authForm.phone.trim(),
+          city: authForm.city.trim(),
+          role: authForm.role,
+        });
+
+        setAuthSuccess("Registration successful! Please login.");
+
+        setAuthMode("login");
+
+        setAuthForm({
+          name: "",
+          email: authForm.email,
+          password: "",
+          phone: "",
+          city: "",
+          role: "customer",
+        });
+      } else {
+        const response = await API.post("login/", {
+          email: authForm.email.trim().toLowerCase(),
+          password: authForm.password,
+        });
+
+        localStorage.setItem("micAccessToken", response.data.access);
+        localStorage.setItem("micRefreshToken", response.data.refresh);
+
+        const user = response.data.user;
+
+        setCurrentUser({
+          name: user.username,
+          handle: user.username,
+          role: user.role,
+          city: user.city,
+          email: user.email,
+          phone: user.phone,
+        });
+
+        setAuthSuccess("Login successful!");
+
+        setAuthForm({
+          name: "",
+          email: "",
+          password: "",
+          phone: "",
+          city: "",
+          role: "customer",
+        });
+
+        setActiveTab("home");
+      }
+    } catch (error) {
+      const data = error.response?.data;
+
+      if (data) {
+        const message = Object.entries(data)
+          .map(([key, value]) => {
+            const errorText = Array.isArray(value)
+              ? value.join(", ")
+              : typeof value === "object"
+              ? JSON.stringify(value)
+              : value;
+
+            return `${key}: ${errorText}`;
+          })
+          .join("\n");
+
+        setAuthError(message);
+      } else {
+        setAuthError(
+          "Server connection failed. Please check whether Django server is running."
+        );
+      }
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  // Logout
+  const handleLogout = () => {
+    localStorage.removeItem("micAccessToken");
+    localStorage.removeItem("micRefreshToken");
+
+    setCurrentUser(null);
+    setActiveTab("home");
+
+    setAuthMode("login");
+    setAuthError("");
+    setAuthSuccess("");
+  };
 
   // Service Partners Filters & Estimator
   const [searchQuery, setSearchQuery] = useState("");
@@ -201,14 +341,61 @@ export default function App() {
   const [estimatorService, setEstimatorService] = useState("Electrician");
   const [savedPartners, setSavedPartners] = useState([1, 5]);
   const [teamList, setTeamList] = useState([]);
+
+  // Live Admin Dashboard Stats from MySQL (mic_db)
+  const [adminStats, setAdminStats] = useState({
+    partners: 0,
+    bookings: 0,
+    loading: false,
+  });
+
+  useEffect(() => {
+    if (activeTab !== "admin") return;
+
+    const token = localStorage.getItem("micAccessToken");
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+
+    setAdminStats((prev) => ({ ...prev, loading: true }));
+
+    Promise.all([
+      fetch("http://127.0.0.1:8000/api/workers/profiles/", { headers })
+        .then((res) => (res.ok ? res.json() : []))
+        .catch(() => []),
+      fetch("http://127.0.0.1:8000/api/jobs/bookings/", { headers })
+        .then((res) => (res.ok ? res.json() : []))
+        .catch(() => []),
+    ]).then(([workersData, bookingsData]) => {
+      const workersCount = Array.isArray(workersData)
+        ? workersData.length
+        : workersData.count ?? workersData.results?.length ?? 0;
+
+      const bookingsCount = Array.isArray(bookingsData)
+        ? bookingsData.length
+        : bookingsData.count ?? bookingsData.results?.length ?? 0;
+
+      setAdminStats({
+        partners: workersCount,
+        bookings: bookingsCount,
+        loading: false,
+      });
+    });
+  }, [activeTab]);
+
   const [bookings, setBookings] = useState([
-    { id: 1, partner: "Rahul Sharma", service: "Electrician", date: "2026-12-16", status: "Confirmed" },
+    {
+      id: 1,
+      partner: "Rahul Sharma",
+      service: "Electrician",
+      date: "2026-12-16",
+      status: "Confirmed",
+    },
   ]);
 
-  // Community Feed State
+  // Community Feed
   const [feedCategory, setFeedCategory] = useState("Electrician");
   const [feedTag, setFeedTag] = useState("Community Update");
   const [feedText, setFeedText] = useState("");
+
   const [communityPosts, setCommunityPosts] = useState([
     {
       id: 1,
@@ -221,9 +408,10 @@ export default function App() {
       comments: [],
     },
   ]);
+
   const [feedCommentInput, setFeedCommentInput] = useState({});
 
-  // Skill Reels & Learning Academy State
+  // Skill Reels
   const [reels] = useState([
     {
       id: 1,
@@ -248,25 +436,57 @@ export default function App() {
     },
   ]);
 
+  // Learning Academy
   const [courses, setCourses] = useState([
-    { id: 1, title: "Electrical Safety & Wiring", duration: "4 Weeks", level: "Beginner", enrolled: true },
-    { id: 2, title: "Modern Plumbing & Fittings", duration: "3 Weeks", level: "Intermediate", enrolled: false },
-    { id: 3, title: "Bridal & Studio Makeup", duration: "6 Weeks", level: "Pro", enrolled: false },
-    { id: 4, title: "Digital QR ID & Online Growth", duration: "2 Weeks", level: "All", enrolled: true },
+    {
+      id: 1,
+      title: "Electrical Safety & Wiring",
+      duration: "4 Weeks",
+      level: "Beginner",
+      enrolled: true,
+    },
+    {
+      id: 2,
+      title: "Modern Plumbing & Fittings",
+      duration: "3 Weeks",
+      level: "Intermediate",
+      enrolled: false,
+    },
+    {
+      id: 3,
+      title: "Bridal & Studio Makeup",
+      duration: "6 Weeks",
+      level: "Pro",
+      enrolled: false,
+    },
+    {
+      id: 4,
+      title: "Digital QR ID & Online Growth",
+      duration: "2 Weeks",
+      level: "All",
+      enrolled: true,
+    },
   ]);
 
-  // Modals: SOS, Notifications, Chat
-  const [activeModal, setActiveModal] = useState(null); // "sos" | "notifications" | "chat" | null
+  // Modals
+  const [activeModal, setActiveModal] = useState(null);
+
   const [notifications] = useState([
     "Rahul Sharma accepted your service inquiry.",
     "New follow request from Sunita Sharma in My Profile.",
     "Your Digital Skill QR ID is verified.",
   ]);
+
   const [chatMessages, setChatMessages] = useState([
-    { sender: "Rahul Sharma", text: "Namaste Rahi ji! Bataiye kya electrical kaam hai?" },
+    {
+      sender: "Rahul Sharma",
+      text: "Namaste! Bataiye kya electrical kaam hai?",
+    },
   ]);
+
   const [chatInput, setChatInput] = useState("");
-  // Handlers
+
+  // Booking
   const handleBookPartner = (partner) => {
     setBookings((prev) => [
       {
@@ -278,9 +498,13 @@ export default function App() {
       },
       ...prev,
     ]);
-    alert(`${partner.name} (${partner.category}) ki booking confirm ho gayi hai!`);
+
+    alert(
+      `${partner.name} (${partner.category}) ki booking confirm ho gayi hai!`
+    );
   };
 
+  // Team
   const handleToggleTeam = (partner) => {
     setTeamList((prev) =>
       prev.some((p) => p.id === partner.id)
@@ -289,70 +513,91 @@ export default function App() {
     );
   };
 
+  // Save Partner
   const handleToggleSavePartner = (id) => {
     setSavedPartners((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+      prev.includes(id)
+        ? prev.filter((item) => item !== id)
+        : [...prev, id]
     );
   };
 
+  // Community Post
   const handlePostCommunity = (e) => {
     e.preventDefault();
+
     if (!feedText.trim()) return;
-    setCommunityPosts([
+
+    setCommunityPosts((prev) => [
       {
         id: Date.now(),
-        author: currentUser?.handle || "rahip742",
-        role: "Service Partner",
+        author: currentUser?.handle || "Guest",
+        role: currentUser?.role || "Visitor",
         tag: feedTag,
         text: `[${feedCategory}] ${feedText}`,
         likes: 0,
         liked: false,
         comments: [],
       },
-      ...communityPosts,
+      ...prev,
     ]);
+
     setFeedText("");
   };
 
+  // Voice Post
   const handleVoicePost = () => {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+
     if (!SpeechRecognition) {
-      alert("Aapke browser mein voice typing support nahi hai, kripya type karein.");
+      alert(
+        "Aapke browser mein voice typing support nahi hai. Kripya type karein."
+      );
       return;
     }
+
     const recognition = new SpeechRecognition();
-    recognition.lang = lang === "hi" ? "hi-IN" : lang === "gu" ? "gu-IN" : "en-IN";
+
+    recognition.lang =
+      lang === "hi" ? "hi-IN" : lang === "gu" ? "gu-IN" : "en-IN";
+
     recognition.onresult = (event) => {
       const spoken = event.results[0][0].transcript;
-      setFeedText((prev) => (prev ? `${prev} ${spoken}` : spoken));
+
+      setFeedText((prev) =>
+        prev ? `${prev} ${spoken}` : spoken
+      );
     };
+
     recognition.start();
   };
 
+  // Chat
   const handleSendChat = (e) => {
     e.preventDefault();
+
     if (!chatInput.trim()) return;
-    setChatMessages([...chatMessages, { sender: "You", text: chatInput }]);
+
+    setChatMessages((prev) => [
+      ...prev,
+      { sender: "You", text: chatInput },
+    ]);
+
     setChatInput("");
   };
 
-  const handleAuthSubmit = (e) => {
-    e.preventDefault();
-    setCurrentUser({
-      name: authForm.name || "Rahi Patel",
-      handle: "rahip742",
-      role: authForm.role,
-      city: "Ahmedabad",
-    });
-    setActiveTab("home");
-  };
-
+  // Filter Partners
   const filteredPartners = initialPartners.filter((p) => {
-    const matchCat = selectedCategory === "All" || p.category === selectedCategory;
+    const matchCat =
+      selectedCategory === "All" ||
+      p.category === selectedCategory;
+
     const matchSearch =
       p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       p.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
       p.area.toLowerCase().includes(searchQuery.toLowerCase());
+
     return matchCat && matchSearch;
   });
 
@@ -361,151 +606,232 @@ export default function App() {
 
   return (
     <div className="app-container">
-      {/* Top Header / Navbar */}
+
+      {/* TOP HEADER / NAVBAR */}
       <header className="top-navbar">
-        <div className="brand-box" onClick={() => setActiveTab("home")} style={{ cursor: "pointer" }}>
+
+        <div
+          className="brand-box"
+          onClick={() => setActiveTab("home")}
+          style={{ cursor: "pointer" }}
+        >
           <div className="brand-logo">M</div>
+
           <div>
             <h2 style={{ margin: 0, fontSize: "18px" }}>MIC</h2>
-            <span style={{ fontSize: "10px", letterSpacing: "1px" }}>{t.tagline}</span>
+            <span style={{ fontSize: "10px", letterSpacing: "1px" }}>
+              {t.tagline}
+            </span>
           </div>
         </div>
 
         <nav className="nav-links">
-          <button className={activeTab === "home" ? "active" : ""} onClick={() => setActiveTab("home")}>
+
+          <button
+            className={activeTab === "home" ? "active" : ""}
+            onClick={() => setActiveTab("home")}
+          >
             {t.navHome}
           </button>
+
           <button
             className={activeTab === "workers" ? "active" : ""}
             onClick={() => setActiveTab("workers")}
           >
             {t.navWorkers}
           </button>
+
           <button
             className={activeTab === "location" ? "active" : ""}
             onClick={() => setActiveTab("location")}
           >
             {t.navLocation}
           </button>
+
           <button
             className={activeTab === "community" ? "active" : ""}
             onClick={() => setActiveTab("community")}
           >
             {t.navCommunity}
           </button>
+
           <button
             className={activeTab === "reels" ? "active" : ""}
             onClick={() => setActiveTab("reels")}
           >
             {t.navReels}
           </button>
+
           <button
             className={activeTab === "learning" ? "active" : ""}
             onClick={() => setActiveTab("learning")}
           >
             {t.navLearning}
           </button>
+
           <button
             className={activeTab === "profile" ? "active" : ""}
             onClick={() => setActiveTab("profile")}
           >
             {t.navProfile}
           </button>
+
           <button
             className={activeTab === "admin" ? "active" : ""}
             onClick={() => setActiveTab("admin")}
           >
             {t.navAdmin}
           </button>
+
         </nav>
 
         <div className="header-controls">
+
           <div className="lang-switcher">
-            <button onClick={() => setLang("en")} className={lang === "en" ? "active" : ""}>
+            <button
+              onClick={() => setLang("en")}
+              className={lang === "en" ? "active" : ""}
+            >
               EN
             </button>
-            <button onClick={() => setLang("hi")} className={lang === "hi" ? "active" : ""}>
+
+            <button
+              onClick={() => setLang("hi")}
+              className={lang === "hi" ? "active" : ""}
+            >
               हिं
             </button>
-            <button onClick={() => setLang("gu")} className={lang === "gu" ? "active" : ""}>
+
+            <button
+              onClick={() => setLang("gu")}
+              className={lang === "gu" ? "active" : ""}
+            >
               ગુ
             </button>
           </div>
 
-          <button className="sos-btn" onClick={() => setActiveModal("sos")}>
+          <button
+            className="sos-btn"
+            onClick={() => setActiveModal("sos")}
+          >
             🚨 SOS
           </button>
-          <button className="icon-pill" onClick={() => setActiveModal("notifications")}>
+
+          <button
+            className="icon-pill"
+            onClick={() => setActiveModal("notifications")}
+          >
             🔔 ({notifications.length})
           </button>
-          <button className="icon-pill" onClick={() => setActiveModal("chat")}>
+
+          <button
+            className="icon-pill"
+            onClick={() => setActiveModal("chat")}
+          >
             💬 Chat
           </button>
 
           {currentUser ? (
-            <button className="auth-btn" onClick={() => setCurrentUser(null)}>
+            <button className="auth-btn" onClick={handleLogout}>
               Logout
             </button>
           ) : (
-            <button className="auth-btn" onClick={() => setActiveTab("auth")}>
+            <button
+              className="auth-btn"
+              onClick={() => setActiveTab("auth")}
+            >
               Login / Register
             </button>
           )}
+
         </div>
       </header>
 
       {/* 1. HOME PAGE */}
       {activeTab === "home" && (
         <main className="home-section">
+
           <section className="hero-banner">
+
             <div className="hero-text">
+
               <span className="eyebrow">{t.heroEyebrow}</span>
+
               <h1>
-                {t.heroTitle1} <br />
+                {t.heroTitle1}
+                <br />
                 <span>{t.heroTitle2}</span>
               </h1>
+
               <p>{t.heroDesc}</p>
+
               <div className="hero-btns">
-                <button className="primary-cta" onClick={() => setActiveTab("workers")}>
+
+                <button
+                  className="primary-cta"
+                  onClick={() => setActiveTab("workers")}
+                >
                   {t.exploreServices}
                 </button>
-                <button className="secondary-cta" onClick={() => setActiveTab("location")}>
+
+                <button
+                  className="secondary-cta"
+                  onClick={() => setActiveTab("location")}
+                >
                   {t.nearbyRadar}
                 </button>
+
               </div>
+
               <div className="hero-badges">
                 <span>✓ Direct Connection</span>
                 <span>✓ Local Services</span>
                 <span>✓ Community Growth</span>
               </div>
+
             </div>
 
             <div className="hero-visual">
+
               <img
                 src="https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=700&q=80"
                 alt="Skilled Professional"
-                onError={(e) => (e.target.src = fallbackImage)}
+                onError={(e) => {
+                  e.target.src = fallbackImage;
+                }}
               />
+
               <div className="floating-badge">
                 <strong>Every Skill Matters</strong>
                 <span>Find the right service partner</span>
               </div>
+
             </div>
           </section>
 
           <section className="categories-section">
+
             <div className="section-head">
+
               <div>
                 <span className="eyebrow">WHAT DO YOU NEED?</span>
                 <h2>Explore Service Categories</h2>
-                <p>Find the right professional for your everyday needs.</p>
+                <p>
+                  Find the right professional for your everyday needs.
+                </p>
               </div>
-              <button className="link-btn" onClick={() => setActiveTab("workers")}>
+
+              <button
+                className="link-btn"
+                onClick={() => setActiveTab("workers")}
+              >
                 View All Services →
               </button>
+
             </div>
 
             <div className="category-grid">
+
               {serviceCategories.map((cat) => (
                 <div
                   key={cat.name}
@@ -515,49 +841,79 @@ export default function App() {
                     setActiveTab("workers");
                   }}
                 >
+
                   <img
                     src={cat.img}
                     alt={cat.name}
-                    onError={(e) => (e.target.src = fallbackImage)}
+                    onError={(e) => {
+                      e.target.src = fallbackImage;
+                    }}
                   />
+
                   <h4>{cat.name}</h4>
                   <span>₹{cat.rate} onwards</span>
+
                 </div>
               ))}
+
             </div>
           </section>
+
         </main>
       )}
 
       {/* 2. FIND SERVICE PARTNERS */}
       {activeTab === "workers" && (
-        <main className="workers-section" style={{ padding: "24px 5%" }}>
+        <main
+          className="workers-section"
+          style={{ padding: "24px 5%" }}
+        >
+
           <div className="search-panel">
+
             <input
               type="text"
               placeholder="Search Electrician, Plumber, Rahul..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
+
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
             >
               <option value="All">All Categories</option>
+
               {serviceCategories.map((c) => (
                 <option key={c.name} value={c.name}>
                   {c.name}
                 </option>
               ))}
             </select>
+
             <input type="text" value="Ahmedabad" readOnly />
+
           </div>
 
-          <div className="estimator-bar" style={{ margin: "16px 0", display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 18px", borderRadius: "12px", background: "#fce8ef" }}>
+          <div
+            className="estimator-bar"
+            style={{
+              margin: "16px 0",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              padding: "12px 18px",
+              borderRadius: "12px",
+              background: "#fce8ef",
+            }}
+          >
+
             <span>
-              ⚡ <strong>Smart Price Estimator:</strong> {estimatorService} starting estimate:{" "}
+              ⚡ <strong>Smart Price Estimator:</strong>{" "}
+              {estimatorService} starting estimate:{" "}
               <strong>₹{estimatedPrice} onwards</strong>
             </span>
+
             <select
               value={estimatorService}
               onChange={(e) => setEstimatorService(e.target.value)}
@@ -568,66 +924,168 @@ export default function App() {
                 </option>
               ))}
             </select>
+
           </div>
 
           <div className="worker-grid">
+
             {filteredPartners.map((partner) => (
               <div className="worker-card" key={partner.id}>
-                <div className="worker-img-wrap" style={{ position: "relative" }}>
-                  <span style={{ position: "absolute", top: "10px", left: "10px", background: "#16a34a", color: "#fff", fontSize: "10px", padding: "3px 8px", borderRadius: "12px", fontWeight: 700 }}>
+
+                <div
+                  className="worker-img-wrap"
+                  style={{ position: "relative" }}
+                >
+
+                  <span
+                    style={{
+                      position: "absolute",
+                      top: "10px",
+                      left: "10px",
+                      background: "#16a34a",
+                      color: "#fff",
+                      fontSize: "10px",
+                      padding: "3px 8px",
+                      borderRadius: "12px",
+                      fontWeight: 700,
+                    }}
+                  >
                     • LIVE
                   </span>
+
                   <button
                     onClick={() => handleToggleSavePartner(partner.id)}
-                    style={{ position: "absolute", top: "10px", right: "10px", background: "#fff", border: "none", borderRadius: "50%", width: "28px", height: "28px", cursor: "pointer" }}
+                    style={{
+                      position: "absolute",
+                      top: "10px",
+                      right: "10px",
+                      background: "#fff",
+                      border: "none",
+                      borderRadius: "50%",
+                      width: "28px",
+                      height: "28px",
+                      cursor: "pointer",
+                    }}
                   >
                     {savedPartners.includes(partner.id) ? "❤️" : "🤍"}
                   </button>
+
                   <img
                     src={partner.img}
                     alt={partner.name}
-                    onError={(e) => (e.target.src = fallbackImage)}
+                    onError={(e) => {
+                      e.target.src = fallbackImage;
+                    }}
                   />
+
                 </div>
 
                 <div className="worker-info" style={{ padding: "14px" }}>
-                  <div style={{ display: "flex", gap: "6px", marginBottom: "6px" }}>
+
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: "6px",
+                      marginBottom: "6px",
+                    }}
+                  >
                     <span className="badge">{partner.category}</span>
-                    <span className="badge verified">✓ Work Assured</span>
+                    <span className="badge verified">
+                      ✓ Work Assured
+                    </span>
                   </div>
-                  <h3 style={{ margin: "4px 0" }}>{partner.name}</h3>
-                  <p style={{ fontSize: "12px", color: "#666", margin: "2px 0" }}>
+
+                  <h3 style={{ margin: "4px 0" }}>
+                    {partner.name}
+                  </h3>
+
+                  <p
+                    style={{
+                      fontSize: "12px",
+                      color: "#666",
+                      margin: "2px 0",
+                    }}
+                  >
                     📍 {partner.city} • {partner.exp}
                   </p>
-                  <div style={{ display: "flex", justifyContent: "space-between", margin: "8px 0", fontSize: "13px" }}>
-                    <span>⭐ {partner.rating} ({partner.reviews})</span>
+
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      margin: "8px 0",
+                      fontSize: "13px",
+                    }}
+                  >
+                    <span>
+                      ⭐ {partner.rating} ({partner.reviews})
+                    </span>
+
                     <strong>₹{partner.price} onwards</strong>
                   </div>
 
-                  <div style={{ display: "flex", gap: "8px", marginTop: "10px" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: "8px",
+                      marginTop: "10px",
+                    }}
+                  >
+
                     <a
                       href={`tel:${partner.phone}`}
-                      style={{ flex: 1, textAlign: "center", padding: "7px", border: "1px solid #ccc", borderRadius: "8px", textDecoration: "none", color: "#333", fontSize: "12px" }}
+                      style={{
+                        flex: 1,
+                        textAlign: "center",
+                        padding: "7px",
+                        border: "1px solid #ccc",
+                        borderRadius: "8px",
+                        textDecoration: "none",
+                        color: "#333",
+                        fontSize: "12px",
+                      }}
                     >
                       📞 Call
                     </a>
+
                     <button
                       onClick={() => handleToggleTeam(partner)}
-                      style={{ flex: 1, padding: "7px", border: "1px solid #ccc", borderRadius: "8px", background: "#fff", cursor: "pointer", fontSize: "12px" }}
+                      style={{
+                        flex: 1,
+                        padding: "7px",
+                        border: "1px solid #ccc",
+                        borderRadius: "8px",
+                        background: "#fff",
+                        cursor: "pointer",
+                        fontSize: "12px",
+                      }}
                     >
-                      {teamList.some((p) => p.id === partner.id) ? "✓ Team" : "+ Team"}
+                      {teamList.some((p) => p.id === partner.id)
+                        ? "✓ Team"
+                        : "+ Team"}
                     </button>
+
                     <button
                       onClick={() => handleBookPartner(partner)}
                       className="primary-cta"
-                      style={{ flex: 1, padding: "7px", fontSize: "12px" }}
+                      style={{
+                        flex: 1,
+                        padding: "7px",
+                        fontSize: "12px",
+                      }}
                     >
                       Book
                     </button>
+
                   </div>
                 </div>
               </div>
             ))}
+
+            {filteredPartners.length === 0 && (
+              <p>No service partners found.</p>
+            )}
+
           </div>
         </main>
       )}
@@ -635,95 +1093,266 @@ export default function App() {
       {/* 3. LIVE LOCATION */}
       {activeTab === "location" && (
         <main style={{ padding: "20px 5%" }}>
-          <LocationMap partners={initialPartners} onBook={handleBookPartner} />
+          <LocationMap
+            partners={initialPartners}
+            onBook={handleBookPartner}
+          />
         </main>
       )}
 
       {/* 4. COMMUNITY FEED */}
       {activeTab === "community" && (
-        <main style={{ padding: "24px 8%", maxWidth: "900px", margin: "0 auto" }}>
-          <div className="glass-box" style={{ background: "#fff", padding: "20px", borderRadius: "16px", marginBottom: "20px" }}>
-            <h4>Share Work Update, Promotion or Requirement ({currentUser?.handle || "rahip742"})</h4>
+        <main
+          style={{
+            padding: "24px 8%",
+            maxWidth: "900px",
+            margin: "0 auto",
+          }}
+        >
+
+          <div
+            className="glass-box"
+            style={{
+              background: "#fff",
+              padding: "20px",
+              borderRadius: "16px",
+              marginBottom: "20px",
+            }}
+          >
+
+            <h4>
+              Share Work Update, Promotion or Requirement (
+              {currentUser?.handle || "Guest"})
+            </h4>
+
             <form onSubmit={handlePostCommunity}>
-              <div style={{ display: "flex", gap: "10px", marginBottom: "10px" }}>
-                <select value={feedCategory} onChange={(e) => setFeedCategory(e.target.value)}>
+
+              <div
+                style={{
+                  display: "flex",
+                  gap: "10px",
+                  marginBottom: "10px",
+                }}
+              >
+
+                <select
+                  value={feedCategory}
+                  onChange={(e) => setFeedCategory(e.target.value)}
+                >
                   {serviceCategories.map((c) => (
-                    <option key={c.name} value={c.name}>{c.name}</option>
+                    <option key={c.name} value={c.name}>
+                      {c.name}
+                    </option>
                   ))}
                 </select>
-                <select value={feedTag} onChange={(e) => setFeedTag(e.target.value)}>
+
+                <select
+                  value={feedTag}
+                  onChange={(e) => setFeedTag(e.target.value)}
+                >
                   <option>Community Update</option>
                   <option>Before & After Work</option>
                   <option>Local Business Promotion</option>
                   <option>Urgent Job Requirement</option>
                 </select>
+
               </div>
+
               <textarea
                 rows="3"
-                style={{ width: "100%", padding: "10px", borderRadius: "10px", border: "1px solid #ddd" }}
+                style={{
+                  width: "100%",
+                  padding: "10px",
+                  borderRadius: "10px",
+                  border: "1px solid #ddd",
+                }}
                 placeholder="Write your work update, offer, or job requirement here (or tap Voice)..."
                 value={feedText}
                 onChange={(e) => setFeedText(e.target.value)}
               />
-              <div style={{ display: "flex", justifyContent: "space-between", marginTop: "10px" }}>
-                <button type="button" onClick={handleVoicePost} style={{ padding: "8px 14px", borderRadius: "8px", border: "1px solid #ccc" }}>
+
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  marginTop: "10px",
+                }}
+              >
+
+                <button
+                  type="button"
+                  onClick={handleVoicePost}
+                  style={{
+                    padding: "8px 14px",
+                    borderRadius: "8px",
+                    border: "1px solid #ccc",
+                  }}
+                >
                   🎤 Voice
                 </button>
+
                 <button type="submit" className="primary-cta">
                   Post to Feed
                 </button>
+
               </div>
             </form>
           </div>
 
           {communityPosts.map((post) => (
-            <div key={post.id} style={{ background: "#fff", padding: "18px", borderRadius: "14px", marginBottom: "14px", border: "1px solid #eee" }}>
-              <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <strong>{post.author} • {post.role}</strong>
-                <span style={{ fontSize: "11px", background: "#fce8ef", padding: "3px 10px", borderRadius: "12px" }}>{post.tag}</span>
+            <div
+              key={post.id}
+              style={{
+                background: "#fff",
+                padding: "18px",
+                borderRadius: "14px",
+                marginBottom: "14px",
+                border: "1px solid #eee",
+              }}
+            >
+
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                }}
+              >
+                <strong>
+                  {post.author} • {post.role}
+                </strong>
+
+                <span
+                  style={{
+                    fontSize: "11px",
+                    background: "#fce8ef",
+                    padding: "3px 10px",
+                    borderRadius: "12px",
+                  }}
+                >
+                  {post.tag}
+                </span>
               </div>
+
               <p style={{ margin: "12px 0" }}>{post.text}</p>
-              <div style={{ display: "flex", gap: "14px", fontSize: "13px" }}>
+
+              <div
+                style={{
+                  display: "flex",
+                  gap: "14px",
+                  fontSize: "13px",
+                }}
+              >
+
                 <button
                   onClick={() =>
                     setCommunityPosts((prev) =>
                       prev.map((p) =>
                         p.id === post.id
-                          ? { ...p, liked: !p.liked, likes: p.liked ? p.likes - 1 : p.likes + 1 }
+                          ? {
+                              ...p,
+                              liked: !p.liked,
+                              likes: p.liked
+                                ? p.likes - 1
+                                : p.likes + 1,
+                            }
                           : p
                       )
                     )
                   }
-                  style={{ background: "none", border: "none", cursor: "pointer" }}
+                  style={{
+                    background: "none",
+                    border: "none",
+                    cursor: "pointer",
+                  }}
                 >
                   {post.liked ? "❤️" : "🤍"} Like ({post.likes})
                 </button>
-                <button onClick={() => setActiveTab("workers")} style={{ background: "none", border: "none", cursor: "pointer" }}>
+
+                <button
+                  onClick={() => setActiveTab("workers")}
+                  style={{
+                    background: "none",
+                    border: "none",
+                    cursor: "pointer",
+                  }}
+                >
                   📅 Book Service
                 </button>
-                <button onClick={() => setActiveModal("chat")} style={{ background: "none", border: "none", cursor: "pointer" }}>
+
+                <button
+                  onClick={() => setActiveModal("chat")}
+                  style={{
+                    background: "none",
+                    border: "none",
+                    cursor: "pointer",
+                  }}
+                >
                   💬 Direct Message
                 </button>
+
               </div>
             </div>
           ))}
+
         </main>
       )}
 
       {/* 5. SKILL REELS */}
       {activeTab === "reels" && (
         <main style={{ padding: "24px 5%" }}>
+
           <h2>🎬 MIC Skill Reels</h2>
-          <div className="reel-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: "18px" }}>
+
+          <div
+            className="reel-grid"
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
+              gap: "18px",
+            }}
+          >
+
             {reels.map((r) => (
-              <div key={r.id} style={{ background: "#fff", borderRadius: "14px", overflow: "hidden", border: "1px solid #eee" }}>
-                <img src={r.img} alt={r.title} style={{ width: "100%", height: "280px", objectFit: "cover" }} />
+              <div
+                key={r.id}
+                style={{
+                  background: "#fff",
+                  borderRadius: "14px",
+                  overflow: "hidden",
+                  border: "1px solid #eee",
+                }}
+              >
+
+                <img
+                  src={r.img}
+                  alt={r.title}
+                  style={{
+                    width: "100%",
+                    height: "280px",
+                    objectFit: "cover",
+                  }}
+                  onError={(e) => {
+                    e.target.src = fallbackImage;
+                  }}
+                />
+
                 <div style={{ padding: "12px" }}>
                   <strong>{r.title}</strong>
-                  <p style={{ fontSize: "12px", color: "#666", margin: "4px 0" }}>{r.creator} • {r.views} views</p>
+
+                  <p
+                    style={{
+                      fontSize: "12px",
+                      color: "#666",
+                      margin: "4px 0",
+                    }}
+                  >
+                    {r.creator} • {r.views} views
+                  </p>
                 </div>
+
               </div>
             ))}
+
           </div>
         </main>
       )}
@@ -731,30 +1360,71 @@ export default function App() {
       {/* 6. LEARNING ACADEMY */}
       {activeTab === "learning" && (
         <main style={{ padding: "24px 5%" }}>
+
           <h2>🎓 MIC Learning Academy</h2>
-          <div className="learning-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: "18px" }}>
+
+          <div
+            className="learning-grid"
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
+              gap: "18px",
+            }}
+          >
+
             {courses.map((c) => (
-              <div key={c.id} style={{ background: "#fff", padding: "18px", borderRadius: "14px", border: "1px solid #eee" }}>
-                <span style={{ fontSize: "11px", background: "#fce8ef", padding: "3px 8px", borderRadius: "8px" }}>{c.level}</span>
-                <h4 style={{ margin: "10px 0 6px" }}>{c.title}</h4>
-                <p style={{ fontSize: "12px", color: "#666" }}>Duration: {c.duration}</p>
+              <div
+                key={c.id}
+                style={{
+                  background: "#fff",
+                  padding: "18px",
+                  borderRadius: "14px",
+                  border: "1px solid #eee",
+                }}
+              >
+
+                <span
+                  style={{
+                    fontSize: "11px",
+                    background: "#fce8ef",
+                    padding: "3px 8px",
+                    borderRadius: "8px",
+                  }}
+                >
+                  {c.level}
+                </span>
+
+                <h4 style={{ margin: "10px 0 6px" }}>
+                  {c.title}
+                </h4>
+
+                <p style={{ fontSize: "12px", color: "#666" }}>
+                  Duration: {c.duration}
+                </p>
+
                 <button
                   className="primary-cta"
                   onClick={() =>
                     setCourses((prev) =>
-                      prev.map((item) => (item.id === c.id ? { ...item, enrolled: !item.enrolled } : item))
+                      prev.map((item) =>
+                        item.id === c.id
+                          ? { ...item, enrolled: !item.enrolled }
+                          : item
+                      )
                     )
                   }
                 >
                   {c.enrolled ? "✓ Enrolled" : "Enroll Now"}
                 </button>
+
               </div>
             ))}
+
           </div>
         </main>
       )}
 
-      {/* 7. MY PROFILE (Aapka naya Instagram Hub) */}
+      {/* 7. MY PROFILE */}
       {activeTab === "profile" && (
         <main style={{ padding: "10px 3%" }}>
           <InstagramProfile />
@@ -764,67 +1434,274 @@ export default function App() {
       {/* 8. ADMIN PANEL */}
       {activeTab === "admin" && (
         <main style={{ padding: "24px 5%" }}>
+
           <h2>🛠️ MIC Admin Dashboard</h2>
-          <div className="admin-stats" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "16px", marginBottom: "20px" }}>
-            <div style={{ background: "#fff", padding: "18px", borderRadius: "12px" }}>
-              <h3>{initialPartners.length}</h3>
-              <span>Verified Partners</span>
+
+          <div
+            className="admin-stats"
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(3, 1fr)",
+              gap: "16px",
+              marginBottom: "20px",
+            }}
+          >
+
+            <div
+              style={{
+                background: "#fff",
+                padding: "18px",
+                borderRadius: "12px",
+              }}
+            >
+              <h3>{adminStats.loading ? "..." : adminStats.partners}</h3>
+              <span>Verified Partners (DB)</span>
             </div>
-            <div style={{ background: "#fff", padding: "18px", borderRadius: "12px" }}>
-              <h3>{bookings.length}</h3>
-              <span>Total Bookings</span>
+
+            <div
+              style={{
+                background: "#fff",
+                padding: "18px",
+                borderRadius: "12px",
+              }}
+            >
+              <h3>{adminStats.loading ? "..." : adminStats.bookings}</h3>
+              <span>Total Bookings (DB)</span>
             </div>
-            <div style={{ background: "#fff", padding: "18px", borderRadius: "12px" }}>
+
+            <div
+              style={{
+                background: "#fff",
+                padding: "18px",
+                borderRadius: "12px",
+              }}
+            >
               <h3>{teamList.length}</h3>
               <span>Selected Team</span>
             </div>
+
           </div>
         </main>
       )}
 
       {/* 9. LOGIN / REGISTER */}
       {activeTab === "auth" && (
-        <main style={{ padding: "40px 5%", display: "flex", justifyContent: "center" }}>
-          <form onSubmit={handleAuthSubmit} style={{ background: "#fff", padding: "28px", borderRadius: "16px", width: "360px", display: "flex", flexDirection: "column", gap: "12px" }}>
-            <h3>{authMode === "login" ? "Login to MIC" : "Create MIC Account"}</h3>
-            {authMode === "register" && (
-              <input
-                type="text"
-                placeholder="Full Name (e.g. Rahi Patel)"
-                value={authForm.name}
-                onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })}
-                required
-              />
+        <main
+          style={{
+            padding: "40px 5%",
+            display: "flex",
+            justifyContent: "center",
+          }}
+        >
+
+          <form
+            onSubmit={handleAuthSubmit}
+            style={{
+              background: "#fff",
+              padding: "28px",
+              borderRadius: "16px",
+              width: "360px",
+              maxWidth: "100%",
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+              boxShadow: "0 8px 30px rgba(0,0,0,0.08)",
+            }}
+          >
+
+            <h3>
+              {authMode === "login"
+                ? "Login to MIC"
+                : "Create MIC Account"}
+            </h3>
+
+            {authError && (
+              <div
+                style={{
+                  background: "#fee2e2",
+                  color: "#991b1b",
+                  padding: "10px",
+                  borderRadius: "8px",
+                  fontSize: "13px",
+                  whiteSpace: "pre-wrap",
+                }}
+              >
+                {authError}
+              </div>
             )}
+
+            {authSuccess && (
+              <div
+                style={{
+                  background: "#dcfce7",
+                  color: "#166534",
+                  padding: "10px",
+                  borderRadius: "8px",
+                  fontSize: "13px",
+                }}
+              >
+                {authSuccess}
+              </div>
+            )}
+
+            {authMode === "register" && (
+              <>
+                <input
+                  type="text"
+                  placeholder="Full Name"
+                  value={authForm.name}
+                  onChange={(e) =>
+                    setAuthForm({
+                      ...authForm,
+                      name: e.target.value,
+                    })
+                  }
+                  required
+                />
+
+                <input
+                  type="tel"
+                  placeholder="Phone Number"
+                  value={authForm.phone}
+                  onChange={(e) =>
+                    setAuthForm({
+                      ...authForm,
+                      phone: e.target.value,
+                    })
+                  }
+                  required
+                />
+
+                <input
+                  type="text"
+                  placeholder="City"
+                  value={authForm.city}
+                  onChange={(e) =>
+                    setAuthForm({
+                      ...authForm,
+                      city: e.target.value,
+                    })
+                  }
+                  required
+                />
+
+                <select
+                  value={authForm.role}
+                  onChange={(e) =>
+                    setAuthForm({
+                      ...authForm,
+                      role: e.target.value,
+                    })
+                  }
+                  required
+                >
+                  <option value="customer">Customer</option>
+                  <option value="worker">Worker</option>
+                  <option value="business">Business Owner</option>
+                </select>
+              </>
+            )}
+
             <input
               type="email"
               placeholder="Email Address"
               value={authForm.email}
-              onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
+              onChange={(e) =>
+                setAuthForm({
+                  ...authForm,
+                  email: e.target.value,
+                })
+              }
               required
             />
+
             <input
               type="password"
               placeholder="Password"
               value={authForm.password}
-              onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
+              onChange={(e) =>
+                setAuthForm({
+                  ...authForm,
+                  password: e.target.value,
+                })
+              }
               required
             />
-            <button type="submit" className="primary-cta">
-              {authMode === "login" ? "Login" : "Register"}
+
+            <button
+              type="submit"
+              className="primary-cta"
+              disabled={authLoading}
+              style={{
+                opacity: authLoading ? 0.7 : 1,
+                cursor: authLoading ? "not-allowed" : "pointer",
+              }}
+            >
+              {authLoading
+                ? "Please wait..."
+                : authMode === "login"
+                ? "Login"
+                : "Register"}
             </button>
-            <button type="button" onClick={() => setAuthMode(authMode === "login" ? "register" : "login")} style={{ background: "none", border: "none", color: "#a96780", cursor: "pointer" }}>
-              {authMode === "login" ? "New here? Create Account" : "Already have an account? Login"}
+
+            <button
+              type="button"
+              onClick={() => {
+                setAuthMode(
+                  authMode === "login" ? "register" : "login"
+                );
+                setAuthError("");
+                setAuthSuccess("");
+              }}
+              style={{
+                background: "none",
+                border: "none",
+                color: "#a96780",
+                cursor: "pointer",
+              }}
+            >
+              {authMode === "login"
+                ? "New here? Create Account"
+                : "Already have an account? Login"}
             </button>
+
           </form>
         </main>
       )}
 
-      {/* MODALS: SOS, Notifications, Chat */}
+      {/* MODALS */}
       {activeModal && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 9999 }}>
-          <div style={{ background: "#fff", padding: "22px", borderRadius: "16px", width: "380px", maxWidth: "92vw" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0,0,0,0.6)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 9999,
+          }}
+        >
+
+          <div
+            style={{
+              background: "#fff",
+              padding: "22px",
+              borderRadius: "16px",
+              width: "380px",
+              maxWidth: "92vw",
+            }}
+          >
+
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: "12px",
+              }}
+            >
+
               <h3 style={{ margin: 0 }}>
                 {activeModal === "sos"
                   ? "🚨 Emergency SOS"
@@ -832,50 +1709,101 @@ export default function App() {
                   ? "🔔 Notifications"
                   : "💬 Direct Chat"}
               </h3>
-              <button onClick={() => setActiveModal(null)} style={{ background: "none", border: "none", fontSize: "18px", cursor: "pointer" }}>
+
+              <button
+                onClick={() => setActiveModal(null)}
+                style={{
+                  background: "none",
+                  border: "none",
+                  fontSize: "18px",
+                  cursor: "pointer",
+                }}
+              >
                 ✕
               </button>
+
             </div>
 
             {activeModal === "sos" && (
               <div>
-                <p>Emergency Police / Ambulance: <strong>112</strong></p>
-                <p>24x7 Urgent Electrician / Plumber Dispatch: <strong>+91 98250 00112</strong></p>
+                <p>
+                  Emergency Police / Ambulance: <strong>112</strong>
+                </p>
+                <p>
+                  For emergencies, contact the appropriate local emergency service.
+                </p>
               </div>
             )}
 
             {activeModal === "notifications" && (
               <ul style={{ paddingLeft: "18px" }}>
                 {notifications.map((n, i) => (
-                  <li key={i} style={{ marginBottom: "8px", fontSize: "13px" }}>{n}</li>
+                  <li
+                    key={i}
+                    style={{ marginBottom: "8px", fontSize: "13px" }}
+                  >
+                    {n}
+                  </li>
                 ))}
               </ul>
             )}
 
             {activeModal === "chat" && (
               <div>
-                <div style={{ maxHeight: "200px", overflowY: "auto", marginBottom: "10px", background: "#f9f9f9", padding: "10px", borderRadius: "10px" }}>
+
+                <div
+                  style={{
+                    maxHeight: "200px",
+                    overflowY: "auto",
+                    marginBottom: "10px",
+                    background: "#f9f9f9",
+                    padding: "10px",
+                    borderRadius: "10px",
+                  }}
+                >
+
                   {chatMessages.map((m, i) => (
-                    <p key={i} style={{ margin: "4px 0", fontSize: "13px" }}>
+                    <p
+                      key={i}
+                      style={{ margin: "4px 0", fontSize: "13px" }}
+                    >
                       <strong>{m.sender}:</strong> {m.text}
                     </p>
                   ))}
+
                 </div>
-                <form onSubmit={handleSendChat} style={{ display: "flex", gap: "8px" }}>
+
+                <form
+                  onSubmit={handleSendChat}
+                  style={{ display: "flex", gap: "8px" }}
+                >
+
                   <input
                     type="text"
                     placeholder="Type message..."
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
-                    style={{ flex: 1, padding: "8px", borderRadius: "8px", border: "1px solid #ccc" }}
+                    style={{
+                      flex: 1,
+                      padding: "8px",
+                      borderRadius: "8px",
+                      border: "1px solid #ccc",
+                    }}
                   />
-                  <button type="submit" className="primary-cta">Send</button>
+
+                  <button type="submit" className="primary-cta">
+                    Send
+                  </button>
+
                 </form>
+
               </div>
             )}
+
           </div>
         </div>
       )}
+
     </div>
   );
 }
