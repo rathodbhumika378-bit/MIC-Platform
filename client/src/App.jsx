@@ -1,4 +1,4 @@
-import API from "./api";
+import API, { SOCIAL_API } from "./api";
 import React, { useState, useEffect } from "react";
 import LocationMap from "./LocationMap.jsx";
 import InstagramProfile from "./instagramProfile.jsx";
@@ -208,13 +208,11 @@ export default function App() {
   // Restore login after page refresh
   useEffect(() => {
     const token = localStorage.getItem("micAccessToken");
-
     if (!token) return;
 
     API.get("me/")
       .then((response) => {
         const user = response.data;
-
         setCurrentUser({
           name: user.username,
           handle: user.username,
@@ -234,7 +232,6 @@ export default function App() {
   // Login and Registration API
   const handleAuthSubmit = async (e) => {
     e.preventDefault();
-
     setAuthLoading(true);
     setAuthError("");
     setAuthSuccess("");
@@ -251,9 +248,7 @@ export default function App() {
         });
 
         setAuthSuccess("Registration successful! Please login.");
-
         setAuthMode("login");
-
         setAuthForm({
           name: "",
           email: authForm.email,
@@ -272,7 +267,6 @@ export default function App() {
         localStorage.setItem("micRefreshToken", response.data.refresh);
 
         const user = response.data.user;
-
         setCurrentUser({
           name: user.username,
           handle: user.username,
@@ -283,7 +277,6 @@ export default function App() {
         });
 
         setAuthSuccess("Login successful!");
-
         setAuthForm({
           name: "",
           email: "",
@@ -292,12 +285,10 @@ export default function App() {
           city: "",
           role: "customer",
         });
-
         setActiveTab("home");
       }
     } catch (error) {
       const data = error.response?.data;
-
       if (data) {
         const message = Object.entries(data)
           .map(([key, value]) => {
@@ -306,11 +297,9 @@ export default function App() {
               : typeof value === "object"
               ? JSON.stringify(value)
               : value;
-
             return `${key}: ${errorText}`;
           })
           .join("\n");
-
         setAuthError(message);
       } else {
         setAuthError(
@@ -326,10 +315,8 @@ export default function App() {
   const handleLogout = () => {
     localStorage.removeItem("micAccessToken");
     localStorage.removeItem("micRefreshToken");
-
     setCurrentUser(null);
     setActiveTab("home");
-
     setAuthMode("login");
     setAuthError("");
     setAuthSuccess("");
@@ -341,6 +328,40 @@ export default function App() {
   const [estimatorService, setEstimatorService] = useState("Electrician");
   const [savedPartners, setSavedPartners] = useState([1, 5]);
   const [teamList, setTeamList] = useState([]);
+
+  // Live Service Partners from Django MySQL (mic_db)
+  const [livePartners, setLivePartners] = useState([]);
+
+  useEffect(() => {
+    fetch("http://127.0.0.1:8000/api/workers/profiles/nearby/?city=Ahmedabad")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        const list = Array.isArray(data) ? data : data.results || [];
+        if (list.length === 0) return;
+
+        const mapped = list.map((w) => ({
+          id: `db-worker-${w.id}`,
+          dbId: w.id,
+          name: w.user_name || w.username || w.full_name || "MIC Partner",
+          category: w.category_name || w.skills || "Electrician",
+          city: w.city || "Ahmedabad",
+          area: w.pincode ? `Pin: ${w.pincode}` : w.city || "Ahmedabad",
+          exp: w.experience_years ? `${w.experience_years} Years` : "Verified",
+          rating: w.rating || 4.8,
+          reviews: w.total_reviews || 12,
+          price: w.hourly_rate || w.price || 300,
+          phone: w.phone || "+91 98250 11223",
+          img: w.profile_photo
+            ? w.profile_photo.startsWith("http")
+              ? w.profile_photo
+              : `http://127.0.0.1:8000${w.profile_photo}`
+            : fallbackImage,
+        }));
+
+        setLivePartners(mapped);
+      })
+      .catch((err) => console.error("Workers load error:", err));
+  }, []);
 
   // Live Admin Dashboard Stats from MySQL (mic_db)
   const [adminStats, setAdminStats] = useState({
@@ -391,6 +412,32 @@ export default function App() {
     },
   ]);
 
+  // Load logged-in user's real bookings from Django DB
+  useEffect(() => {
+    const token = localStorage.getItem("micAccessToken");
+    if (!token) return;
+
+    fetch("http://127.0.0.1:8000/api/jobs/bookings/", {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        const list = Array.isArray(data) ? data : data.results || [];
+        if (list.length === 0) return;
+
+        setBookings(
+          list.map((b) => ({
+            id: b.id,
+            partner: b.worker_name || `Worker #${b.worker}`,
+            service: b.job_title || "Service Booking",
+            date: (b.created_at || new Date().toISOString()).slice(0, 10),
+            status: b.status || "requested",
+          }))
+        );
+      })
+      .catch((err) => console.error("Bookings load error:", err));
+  }, [currentUser]);
+
   // Community Feed
   const [feedCategory, setFeedCategory] = useState("Electrician");
   const [feedTag, setFeedTag] = useState("Community Update");
@@ -405,11 +452,104 @@ export default function App() {
       text: "Looking for an experienced plumber near Navrangpura for bathroom fitting work.",
       likes: 0,
       liked: false,
+      likeId: null,
       comments: [],
     },
   ]);
 
-  const [feedCommentInput, setFeedCommentInput] = useState({});
+  // Load Community Feed posts from Django DB
+  useEffect(() => {
+    if (activeTab !== "community") return;
+
+    SOCIAL_API.get("posts/")
+      .then((res) => {
+        const list = Array.isArray(res.data)
+          ? res.data
+          : res.data.results || [];
+        if (list.length === 0) return;
+
+        const dbPosts = list.map((p) => ({
+          id: `db-post-${p.id}`,
+          dbId: p.id,
+          author: p.user_name || "MIC User",
+          role: "Community Member",
+          tag: "Community Update",
+          text: p.caption || "",
+          likes: p.total_likes || 0,
+          liked: false,
+          likeId: null,
+          comments: [],
+        }));
+
+        setCommunityPosts((prev) => [
+          ...dbPosts,
+          ...prev.filter((item) => !String(item.id).startsWith("db-")),
+        ]);
+      })
+      .catch((err) => console.error("Community posts load error:", err));
+  }, [activeTab]);
+
+  // Community Feed Like / Unlike API
+  const handleToggleCommunityLike = async (postId) => {
+    const target = communityPosts.find((p) => p.id === postId);
+    if (!target) return;
+
+    if (!target.dbId) {
+      setCommunityPosts((prev) =>
+        prev.map((p) =>
+          p.id === postId
+            ? {
+                ...p,
+                liked: !p.liked,
+                likes: p.liked ? Math.max(0, p.likes - 1) : p.likes + 1,
+              }
+            : p
+        )
+      );
+      return;
+    }
+
+    const token = localStorage.getItem("micAccessToken");
+    if (!token) {
+      alert("Like karne ke liye pehle Login karein!");
+      return;
+    }
+
+    try {
+      if (target.liked && target.likeId) {
+        await SOCIAL_API.delete(`likes/${target.likeId}/`);
+        setCommunityPosts((prev) =>
+          prev.map((p) =>
+            p.id === postId
+              ? {
+                  ...p,
+                  liked: false,
+                  likeId: null,
+                  likes: Math.max(0, p.likes - 1),
+                }
+              : p
+          )
+        );
+      } else {
+        const res = await SOCIAL_API.post("likes/", { post: target.dbId });
+        setCommunityPosts((prev) =>
+          prev.map((p) =>
+            p.id === postId
+              ? {
+                  ...p,
+                  liked: true,
+                  likeId: res.data.id,
+                  likes: p.likes + 1,
+                }
+              : p
+          )
+        );
+      }
+    } catch (err) {
+      console.error("Community like error:", err.response?.data || err.message);
+      alert("Like save nahi hua. F12 Console me error check karein.");
+    }
+  };
 
   // Skill Reels
   const [reels] = useState([
@@ -471,7 +611,8 @@ export default function App() {
   // Modals
   const [activeModal, setActiveModal] = useState(null);
 
-  const [notifications] = useState([
+  // Live Notifications & Chat from Django API
+  const [notifications, setNotifications] = useState([
     "Rahul Sharma accepted your service inquiry.",
     "New follow request from Sunita Sharma in My Profile.",
     "Your Digital Skill QR ID is verified.",
@@ -485,23 +626,210 @@ export default function App() {
   ]);
 
   const [chatInput, setChatInput] = useState("");
+  const [chatReceiverId, setChatReceiverId] = useState("");
 
-  // Booking
-  const handleBookPartner = (partner) => {
-    setBookings((prev) => [
-      {
-        id: Date.now(),
-        partner: partner.name,
-        service: partner.category,
-        date: new Date().toISOString().slice(0, 10),
-        status: "Confirmed",
-      },
-      ...prev,
-    ]);
+  // Load real Notifications & Messages from Django DB when logged in
+  useEffect(() => {
+    const token = localStorage.getItem("micAccessToken");
+    if (!token) return;
 
-    alert(
-      `${partner.name} (${partner.category}) ki booking confirm ho gayi hai!`
-    );
+    const headers = { Authorization: `Bearer ${token}` };
+
+    // 1. Notifications
+    fetch("http://127.0.0.1:8000/api/communications/notifications/", {
+      headers,
+    })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        const list = Array.isArray(data) ? data : data.results || [];
+        if (list.length === 0) return;
+
+        setNotifications(
+          list.map((n) => `${n.title ? n.title + ": " : ""}${n.message || ""}`)
+        );
+      })
+      .catch((err) => console.error("Notifications load error:", err));
+
+    // 2. Messages
+    const msgUrl = chatReceiverId
+      ? `http://127.0.0.1:8000/api/communications/messages/?with=${chatReceiverId}`
+      : "http://127.0.0.1:8000/api/communications/messages/";
+
+    fetch(msgUrl, { headers })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        const list = Array.isArray(data) ? data : data.results || [];
+        if (list.length === 0) return;
+
+        setChatMessages(
+          list.map((m) => ({
+            sender: m.sender_name || m.sender || "MIC User",
+            text: m.content || m.message || m.text || "",
+          }))
+        );
+      })
+      .catch((err) => console.error("Messages load error:", err));
+  }, [currentUser, activeModal, chatReceiverId]);
+
+  // Mark all notifications as read
+  const handleMarkAllRead = async () => {
+    const token = localStorage.getItem("micAccessToken");
+    if (!token) return;
+
+    try {
+      await fetch(
+        "http://127.0.0.1:8000/api/communications/notifications/mark-all-read/",
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      alert("Saari notifications read mark ho gayi!");
+    } catch (err) {
+      console.error("Mark all read error:", err);
+    }
+  };
+
+  // Send Chat Message (Saves to Django DB with receiver ID)
+  const handleSendChat = async (e) => {
+    e.preventDefault();
+    if (!chatInput.trim()) return;
+
+    const textToSend = chatInput.trim();
+    const token = localStorage.getItem("micAccessToken");
+
+    setChatMessages((prev) => [...prev, { sender: "You", text: textToSend }]);
+    setChatInput("");
+
+    if (!token) return;
+
+    if (!chatReceiverId) {
+      console.warn("Chat receiver ID nahi diya gaya.");
+      return;
+    }
+
+    try {
+      const res = await fetch(
+        "http://127.0.0.1:8000/api/communications/messages/",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            receiver: Number(chatReceiverId),
+            content: textToSend,
+          }),
+        }
+      );
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        console.error("Send message error:", errData);
+      }
+    } catch (err) {
+      console.error("Send message error:", err);
+    }
+  };
+
+  // Booking (Connected to Django API)
+  const handleBookPartner = async (partner) => {
+    const token = localStorage.getItem("micAccessToken");
+
+    if (!partner.dbId || !token) {
+      setBookings((prev) => [
+        {
+          id: Date.now(),
+          partner: partner.name,
+          service: partner.category,
+          date: new Date().toISOString().slice(0, 10),
+          status: "Confirmed",
+        },
+        ...prev,
+      ]);
+      alert(
+        `${partner.name} (${partner.category}) ki booking confirm ho gayi hai!`
+      );
+      return;
+    }
+
+    try {
+      const headers = {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      };
+
+      const jobsRes = await fetch("http://127.0.0.1:8000/api/jobs/posts/", {
+        headers,
+      });
+      const jobsData = jobsRes.ok ? await jobsRes.json() : [];
+      const jobsList = Array.isArray(jobsData)
+        ? jobsData
+        : jobsData.results || [];
+      let jobId = jobsList.find((j) => j.status === "open")?.id;
+
+      if (!jobId) {
+        const createJobRes = await fetch(
+          "http://127.0.0.1:8000/api/jobs/posts/",
+          {
+            method: "POST",
+            headers,
+            body: JSON.stringify({
+              title: `${partner.category} service request`,
+              description: `Direct booking request for ${partner.name}`,
+              city: partner.city || "Ahmedabad",
+            }),
+          }
+        );
+        if (createJobRes.ok) {
+          const newJob = await createJobRes.json();
+          jobId = newJob.id;
+        }
+      }
+
+      if (!jobId) {
+        alert(
+          "Booking create karne ke liye Customer account se login karein aur pehle ek Job post karein."
+        );
+        return;
+      }
+
+      const bookRes = await fetch("http://127.0.0.1:8000/api/jobs/bookings/", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          job: jobId,
+          worker: partner.dbId,
+        }),
+      });
+
+      if (!bookRes.ok) {
+        const errData = await bookRes.json().catch(() => ({}));
+        console.error("Booking error:", errData);
+        alert("Booking save nahi hui. F12 Console check karein.");
+        return;
+      }
+
+      const saved = await bookRes.json();
+      setBookings((prev) => [
+        {
+          id: saved.id,
+          partner: partner.name,
+          service: partner.category,
+          date: new Date().toISOString().slice(0, 10),
+          status: saved.status || "requested",
+        },
+        ...prev,
+      ]);
+
+      alert(
+        `${partner.name} (${partner.category}) ki booking database me save ho gayi hai!`
+      );
+    } catch (err) {
+      console.error("Booking API error:", err);
+      alert("Server error: Django server check karein.");
+    }
   };
 
   // Team
@@ -522,11 +850,39 @@ export default function App() {
     );
   };
 
-  // Community Post
-  const handlePostCommunity = (e) => {
+  // Community Post (Saves to DB if logged in)
+  const handlePostCommunity = async (e) => {
     e.preventDefault();
-
     if (!feedText.trim()) return;
+
+    const fullText = `[${feedCategory}] ${feedText}`;
+    const token = localStorage.getItem("micAccessToken");
+
+    if (token) {
+      try {
+        const res = await SOCIAL_API.post("posts/", { caption: fullText });
+        const saved = res.data;
+        setCommunityPosts((prev) => [
+          {
+            id: `db-post-${saved.id}`,
+            dbId: saved.id,
+            author: saved.user_name || currentUser?.handle || "MIC User",
+            role: currentUser?.role || "Member",
+            tag: feedTag,
+            text: saved.caption,
+            likes: 0,
+            liked: false,
+            likeId: null,
+            comments: [],
+          },
+          ...prev,
+        ]);
+        setFeedText("");
+        return;
+      } catch (err) {
+        console.error("Community post error:", err);
+      }
+    }
 
     setCommunityPosts((prev) => [
       {
@@ -534,14 +890,14 @@ export default function App() {
         author: currentUser?.handle || "Guest",
         role: currentUser?.role || "Visitor",
         tag: feedTag,
-        text: `[${feedCategory}] ${feedText}`,
+        text: fullText,
         likes: 0,
         liked: false,
+        likeId: null,
         comments: [],
       },
       ...prev,
     ]);
-
     setFeedText("");
   };
 
@@ -558,40 +914,24 @@ export default function App() {
     }
 
     const recognition = new SpeechRecognition();
-
     recognition.lang =
       lang === "hi" ? "hi-IN" : lang === "gu" ? "gu-IN" : "en-IN";
 
     recognition.onresult = (event) => {
       const spoken = event.results[0][0].transcript;
-
-      setFeedText((prev) =>
-        prev ? `${prev} ${spoken}` : spoken
-      );
+      setFeedText((prev) => (prev ? `${prev} ${spoken}` : spoken));
     };
 
     recognition.start();
   };
 
-  // Chat
-  const handleSendChat = (e) => {
-    e.preventDefault();
-
-    if (!chatInput.trim()) return;
-
-    setChatMessages((prev) => [
-      ...prev,
-      { sender: "You", text: chatInput },
-    ]);
-
-    setChatInput("");
-  };
+  // Combine Live DB Workers + Initial Demo Partners
+  const allPartners = [...livePartners, ...initialPartners];
 
   // Filter Partners
-  const filteredPartners = initialPartners.filter((p) => {
+  const filteredPartners = allPartners.filter((p) => {
     const matchCat =
-      selectedCategory === "All" ||
-      p.category === selectedCategory;
+      selectedCategory === "All" || p.category === selectedCategory;
 
     const matchSearch =
       p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -606,17 +946,14 @@ export default function App() {
 
   return (
     <div className="app-container">
-
       {/* TOP HEADER / NAVBAR */}
       <header className="top-navbar">
-
         <div
           className="brand-box"
           onClick={() => setActiveTab("home")}
           style={{ cursor: "pointer" }}
         >
           <div className="brand-logo">M</div>
-
           <div>
             <h2 style={{ margin: 0, fontSize: "18px" }}>MIC</h2>
             <span style={{ fontSize: "10px", letterSpacing: "1px" }}>
@@ -626,67 +963,57 @@ export default function App() {
         </div>
 
         <nav className="nav-links">
-
           <button
             className={activeTab === "home" ? "active" : ""}
             onClick={() => setActiveTab("home")}
           >
             {t.navHome}
           </button>
-
           <button
             className={activeTab === "workers" ? "active" : ""}
             onClick={() => setActiveTab("workers")}
           >
             {t.navWorkers}
           </button>
-
           <button
             className={activeTab === "location" ? "active" : ""}
             onClick={() => setActiveTab("location")}
           >
             {t.navLocation}
           </button>
-
           <button
             className={activeTab === "community" ? "active" : ""}
             onClick={() => setActiveTab("community")}
           >
             {t.navCommunity}
           </button>
-
           <button
             className={activeTab === "reels" ? "active" : ""}
             onClick={() => setActiveTab("reels")}
           >
             {t.navReels}
           </button>
-
           <button
             className={activeTab === "learning" ? "active" : ""}
             onClick={() => setActiveTab("learning")}
           >
             {t.navLearning}
           </button>
-
           <button
             className={activeTab === "profile" ? "active" : ""}
             onClick={() => setActiveTab("profile")}
           >
             {t.navProfile}
           </button>
-
           <button
             className={activeTab === "admin" ? "active" : ""}
             onClick={() => setActiveTab("admin")}
           >
             {t.navAdmin}
           </button>
-
         </nav>
 
         <div className="header-controls">
-
           <div className="lang-switcher">
             <button
               onClick={() => setLang("en")}
@@ -694,14 +1021,12 @@ export default function App() {
             >
               EN
             </button>
-
             <button
               onClick={() => setLang("hi")}
               className={lang === "hi" ? "active" : ""}
             >
               हिं
             </button>
-
             <button
               onClick={() => setLang("gu")}
               className={lang === "gu" ? "active" : ""}
@@ -710,10 +1035,7 @@ export default function App() {
             </button>
           </div>
 
-          <button
-            className="sos-btn"
-            onClick={() => setActiveModal("sos")}
-          >
+          <button className="sos-btn" onClick={() => setActiveModal("sos")}>
             🚨 SOS
           </button>
 
@@ -724,10 +1046,7 @@ export default function App() {
             🔔 ({notifications.length})
           </button>
 
-          <button
-            className="icon-pill"
-            onClick={() => setActiveModal("chat")}
-          >
+          <button className="icon-pill" onClick={() => setActiveModal("chat")}>
             💬 Chat
           </button>
 
@@ -736,51 +1055,39 @@ export default function App() {
               Logout
             </button>
           ) : (
-            <button
-              className="auth-btn"
-              onClick={() => setActiveTab("auth")}
-            >
+            <button className="auth-btn" onClick={() => setActiveTab("auth")}>
               Login / Register
             </button>
           )}
-
         </div>
       </header>
 
       {/* 1. HOME PAGE */}
       {activeTab === "home" && (
         <main className="home-section">
-
           <section className="hero-banner">
-
             <div className="hero-text">
-
               <span className="eyebrow">{t.heroEyebrow}</span>
-
               <h1>
                 {t.heroTitle1}
                 <br />
                 <span>{t.heroTitle2}</span>
               </h1>
-
               <p>{t.heroDesc}</p>
 
               <div className="hero-btns">
-
                 <button
                   className="primary-cta"
                   onClick={() => setActiveTab("workers")}
                 >
                   {t.exploreServices}
                 </button>
-
                 <button
                   className="secondary-cta"
                   onClick={() => setActiveTab("location")}
                 >
                   {t.nearbyRadar}
                 </button>
-
               </div>
 
               <div className="hero-badges">
@@ -788,11 +1095,9 @@ export default function App() {
                 <span>✓ Local Services</span>
                 <span>✓ Community Growth</span>
               </div>
-
             </div>
 
             <div className="hero-visual">
-
               <img
                 src="https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=700&q=80"
                 alt="Skilled Professional"
@@ -800,38 +1105,29 @@ export default function App() {
                   e.target.src = fallbackImage;
                 }}
               />
-
               <div className="floating-badge">
                 <strong>Every Skill Matters</strong>
                 <span>Find the right service partner</span>
               </div>
-
             </div>
           </section>
 
           <section className="categories-section">
-
             <div className="section-head">
-
               <div>
                 <span className="eyebrow">WHAT DO YOU NEED?</span>
                 <h2>Explore Service Categories</h2>
-                <p>
-                  Find the right professional for your everyday needs.
-                </p>
+                <p>Find the right professional for your everyday needs.</p>
               </div>
-
               <button
                 className="link-btn"
                 onClick={() => setActiveTab("workers")}
               >
                 View All Services →
               </button>
-
             </div>
 
             <div className="category-grid">
-
               {serviceCategories.map((cat) => (
                 <div
                   key={cat.name}
@@ -841,7 +1137,6 @@ export default function App() {
                     setActiveTab("workers");
                   }}
                 >
-
                   <img
                     src={cat.img}
                     alt={cat.name}
@@ -849,50 +1144,37 @@ export default function App() {
                       e.target.src = fallbackImage;
                     }}
                   />
-
                   <h4>{cat.name}</h4>
                   <span>₹{cat.rate} onwards</span>
-
                 </div>
               ))}
-
             </div>
           </section>
-
         </main>
       )}
 
       {/* 2. FIND SERVICE PARTNERS */}
       {activeTab === "workers" && (
-        <main
-          className="workers-section"
-          style={{ padding: "24px 5%" }}
-        >
-
+        <main className="workers-section" style={{ padding: "24px 5%" }}>
           <div className="search-panel">
-
             <input
               type="text"
               placeholder="Search Electrician, Plumber, Rahul..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
-
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
             >
               <option value="All">All Categories</option>
-
               {serviceCategories.map((c) => (
                 <option key={c.name} value={c.name}>
                   {c.name}
                 </option>
               ))}
             </select>
-
             <input type="text" value="Ahmedabad" readOnly />
-
           </div>
 
           <div
@@ -907,13 +1189,10 @@ export default function App() {
               background: "#fce8ef",
             }}
           >
-
             <span>
-              ⚡ <strong>Smart Price Estimator:</strong>{" "}
-              {estimatorService} starting estimate:{" "}
-              <strong>₹{estimatedPrice} onwards</strong>
+              ⚡ <strong>Smart Price Estimator:</strong> {estimatorService}{" "}
+              starting estimate: <strong>₹{estimatedPrice} onwards</strong>
             </span>
-
             <select
               value={estimatorService}
               onChange={(e) => setEstimatorService(e.target.value)}
@@ -924,19 +1203,15 @@ export default function App() {
                 </option>
               ))}
             </select>
-
           </div>
 
           <div className="worker-grid">
-
             {filteredPartners.map((partner) => (
               <div className="worker-card" key={partner.id}>
-
                 <div
                   className="worker-img-wrap"
                   style={{ position: "relative" }}
                 >
-
                   <span
                     style={{
                       position: "absolute",
@@ -952,7 +1227,6 @@ export default function App() {
                   >
                     • LIVE
                   </span>
-
                   <button
                     onClick={() => handleToggleSavePartner(partner.id)}
                     style={{
@@ -969,7 +1243,6 @@ export default function App() {
                   >
                     {savedPartners.includes(partner.id) ? "❤️" : "🤍"}
                   </button>
-
                   <img
                     src={partner.img}
                     alt={partner.name}
@@ -977,28 +1250,16 @@ export default function App() {
                       e.target.src = fallbackImage;
                     }}
                   />
-
                 </div>
 
                 <div className="worker-info" style={{ padding: "14px" }}>
-
                   <div
-                    style={{
-                      display: "flex",
-                      gap: "6px",
-                      marginBottom: "6px",
-                    }}
+                    style={{ display: "flex", gap: "6px", marginBottom: "6px" }}
                   >
                     <span className="badge">{partner.category}</span>
-                    <span className="badge verified">
-                      ✓ Work Assured
-                    </span>
+                    <span className="badge verified">✓ Work Assured</span>
                   </div>
-
-                  <h3 style={{ margin: "4px 0" }}>
-                    {partner.name}
-                  </h3>
-
+                  <h3 style={{ margin: "4px 0" }}>{partner.name}</h3>
                   <p
                     style={{
                       fontSize: "12px",
@@ -1008,7 +1269,6 @@ export default function App() {
                   >
                     📍 {partner.city} • {partner.exp}
                   </p>
-
                   <div
                     style={{
                       display: "flex",
@@ -1020,10 +1280,8 @@ export default function App() {
                     <span>
                       ⭐ {partner.rating} ({partner.reviews})
                     </span>
-
                     <strong>₹{partner.price} onwards</strong>
                   </div>
-
                   <div
                     style={{
                       display: "flex",
@@ -1031,7 +1289,6 @@ export default function App() {
                       marginTop: "10px",
                     }}
                   >
-
                     <a
                       href={`tel:${partner.phone}`}
                       style={{
@@ -1047,7 +1304,6 @@ export default function App() {
                     >
                       📞 Call
                     </a>
-
                     <button
                       onClick={() => handleToggleTeam(partner)}
                       style={{
@@ -1064,7 +1320,6 @@ export default function App() {
                         ? "✓ Team"
                         : "+ Team"}
                     </button>
-
                     <button
                       onClick={() => handleBookPartner(partner)}
                       className="primary-cta"
@@ -1076,16 +1331,11 @@ export default function App() {
                     >
                       Book
                     </button>
-
                   </div>
                 </div>
               </div>
             ))}
-
-            {filteredPartners.length === 0 && (
-              <p>No service partners found.</p>
-            )}
-
+            {filteredPartners.length === 0 && <p>No service partners found.</p>}
           </div>
         </main>
       )}
@@ -1093,10 +1343,7 @@ export default function App() {
       {/* 3. LIVE LOCATION */}
       {activeTab === "location" && (
         <main style={{ padding: "20px 5%" }}>
-          <LocationMap
-            partners={initialPartners}
-            onBook={handleBookPartner}
-          />
+          <LocationMap partners={allPartners} onBook={handleBookPartner} />
         </main>
       )}
 
@@ -1109,7 +1356,6 @@ export default function App() {
             margin: "0 auto",
           }}
         >
-
           <div
             className="glass-box"
             style={{
@@ -1119,14 +1365,11 @@ export default function App() {
               marginBottom: "20px",
             }}
           >
-
             <h4>
               Share Work Update, Promotion or Requirement (
               {currentUser?.handle || "Guest"})
             </h4>
-
             <form onSubmit={handlePostCommunity}>
-
               <div
                 style={{
                   display: "flex",
@@ -1134,7 +1377,6 @@ export default function App() {
                   marginBottom: "10px",
                 }}
               >
-
                 <select
                   value={feedCategory}
                   onChange={(e) => setFeedCategory(e.target.value)}
@@ -1145,7 +1387,6 @@ export default function App() {
                     </option>
                   ))}
                 </select>
-
                 <select
                   value={feedTag}
                   onChange={(e) => setFeedTag(e.target.value)}
@@ -1155,7 +1396,6 @@ export default function App() {
                   <option>Local Business Promotion</option>
                   <option>Urgent Job Requirement</option>
                 </select>
-
               </div>
 
               <textarea
@@ -1178,7 +1418,6 @@ export default function App() {
                   marginTop: "10px",
                 }}
               >
-
                 <button
                   type="button"
                   onClick={handleVoicePost}
@@ -1190,11 +1429,9 @@ export default function App() {
                 >
                   🎤 Voice
                 </button>
-
                 <button type="submit" className="primary-cta">
                   Post to Feed
                 </button>
-
               </div>
             </form>
           </div>
@@ -1210,7 +1447,6 @@ export default function App() {
                 border: "1px solid #eee",
               }}
             >
-
               <div
                 style={{
                   display: "flex",
@@ -1220,7 +1456,6 @@ export default function App() {
                 <strong>
                   {post.author} • {post.role}
                 </strong>
-
                 <span
                   style={{
                     fontSize: "11px",
@@ -1235,30 +1470,9 @@ export default function App() {
 
               <p style={{ margin: "12px 0" }}>{post.text}</p>
 
-              <div
-                style={{
-                  display: "flex",
-                  gap: "14px",
-                  fontSize: "13px",
-                }}
-              >
-
+              <div style={{ display: "flex", gap: "14px", fontSize: "13px" }}>
                 <button
-                  onClick={() =>
-                    setCommunityPosts((prev) =>
-                      prev.map((p) =>
-                        p.id === post.id
-                          ? {
-                              ...p,
-                              liked: !p.liked,
-                              likes: p.liked
-                                ? p.likes - 1
-                                : p.likes + 1,
-                            }
-                          : p
-                      )
-                    )
-                  }
+                  onClick={() => handleToggleCommunityLike(post.id)}
                   style={{
                     background: "none",
                     border: "none",
@@ -1267,7 +1481,6 @@ export default function App() {
                 >
                   {post.liked ? "❤️" : "🤍"} Like ({post.likes})
                 </button>
-
                 <button
                   onClick={() => setActiveTab("workers")}
                   style={{
@@ -1278,7 +1491,6 @@ export default function App() {
                 >
                   📅 Book Service
                 </button>
-
                 <button
                   onClick={() => setActiveModal("chat")}
                   style={{
@@ -1289,20 +1501,16 @@ export default function App() {
                 >
                   💬 Direct Message
                 </button>
-
               </div>
             </div>
           ))}
-
         </main>
       )}
 
       {/* 5. SKILL REELS */}
       {activeTab === "reels" && (
         <main style={{ padding: "24px 5%" }}>
-
           <h2>🎬 MIC Skill Reels</h2>
-
           <div
             className="reel-grid"
             style={{
@@ -1311,7 +1519,6 @@ export default function App() {
               gap: "18px",
             }}
           >
-
             {reels.map((r) => (
               <div
                 key={r.id}
@@ -1322,7 +1529,6 @@ export default function App() {
                   border: "1px solid #eee",
                 }}
               >
-
                 <img
                   src={r.img}
                   alt={r.title}
@@ -1335,10 +1541,8 @@ export default function App() {
                     e.target.src = fallbackImage;
                   }}
                 />
-
                 <div style={{ padding: "12px" }}>
                   <strong>{r.title}</strong>
-
                   <p
                     style={{
                       fontSize: "12px",
@@ -1349,10 +1553,8 @@ export default function App() {
                     {r.creator} • {r.views} views
                   </p>
                 </div>
-
               </div>
             ))}
-
           </div>
         </main>
       )}
@@ -1360,9 +1562,7 @@ export default function App() {
       {/* 6. LEARNING ACADEMY */}
       {activeTab === "learning" && (
         <main style={{ padding: "24px 5%" }}>
-
           <h2>🎓 MIC Learning Academy</h2>
-
           <div
             className="learning-grid"
             style={{
@@ -1371,7 +1571,6 @@ export default function App() {
               gap: "18px",
             }}
           >
-
             {courses.map((c) => (
               <div
                 key={c.id}
@@ -1382,7 +1581,6 @@ export default function App() {
                   border: "1px solid #eee",
                 }}
               >
-
                 <span
                   style={{
                     fontSize: "11px",
@@ -1393,15 +1591,10 @@ export default function App() {
                 >
                   {c.level}
                 </span>
-
-                <h4 style={{ margin: "10px 0 6px" }}>
-                  {c.title}
-                </h4>
-
+                <h4 style={{ margin: "10px 0 6px" }}>{c.title}</h4>
                 <p style={{ fontSize: "12px", color: "#666" }}>
                   Duration: {c.duration}
                 </p>
-
                 <button
                   className="primary-cta"
                   onClick={() =>
@@ -1416,10 +1609,8 @@ export default function App() {
                 >
                   {c.enrolled ? "✓ Enrolled" : "Enroll Now"}
                 </button>
-
               </div>
             ))}
-
           </div>
         </main>
       )}
@@ -1434,9 +1625,7 @@ export default function App() {
       {/* 8. ADMIN PANEL */}
       {activeTab === "admin" && (
         <main style={{ padding: "24px 5%" }}>
-
           <h2>🛠️ MIC Admin Dashboard</h2>
-
           <div
             className="admin-stats"
             style={{
@@ -1446,7 +1635,6 @@ export default function App() {
               marginBottom: "20px",
             }}
           >
-
             <div
               style={{
                 background: "#fff",
@@ -1457,7 +1645,6 @@ export default function App() {
               <h3>{adminStats.loading ? "..." : adminStats.partners}</h3>
               <span>Verified Partners (DB)</span>
             </div>
-
             <div
               style={{
                 background: "#fff",
@@ -1468,7 +1655,6 @@ export default function App() {
               <h3>{adminStats.loading ? "..." : adminStats.bookings}</h3>
               <span>Total Bookings (DB)</span>
             </div>
-
             <div
               style={{
                 background: "#fff",
@@ -1479,7 +1665,6 @@ export default function App() {
               <h3>{teamList.length}</h3>
               <span>Selected Team</span>
             </div>
-
           </div>
         </main>
       )}
@@ -1493,7 +1678,6 @@ export default function App() {
             justifyContent: "center",
           }}
         >
-
           <form
             onSubmit={handleAuthSubmit}
             style={{
@@ -1508,11 +1692,8 @@ export default function App() {
               boxShadow: "0 8px 30px rgba(0,0,0,0.08)",
             }}
           >
-
             <h3>
-              {authMode === "login"
-                ? "Login to MIC"
-                : "Create MIC Account"}
+              {authMode === "login" ? "Login to MIC" : "Create MIC Account"}
             </h3>
 
             {authError && (
@@ -1551,47 +1732,32 @@ export default function App() {
                   placeholder="Full Name"
                   value={authForm.name}
                   onChange={(e) =>
-                    setAuthForm({
-                      ...authForm,
-                      name: e.target.value,
-                    })
+                    setAuthForm({ ...authForm, name: e.target.value })
                   }
                   required
                 />
-
                 <input
                   type="tel"
                   placeholder="Phone Number"
                   value={authForm.phone}
                   onChange={(e) =>
-                    setAuthForm({
-                      ...authForm,
-                      phone: e.target.value,
-                    })
+                    setAuthForm({ ...authForm, phone: e.target.value })
                   }
                   required
                 />
-
                 <input
                   type="text"
                   placeholder="City"
                   value={authForm.city}
                   onChange={(e) =>
-                    setAuthForm({
-                      ...authForm,
-                      city: e.target.value,
-                    })
+                    setAuthForm({ ...authForm, city: e.target.value })
                   }
                   required
                 />
-
                 <select
                   value={authForm.role}
                   onChange={(e) =>
-                    setAuthForm({
-                      ...authForm,
-                      role: e.target.value,
-                    })
+                    setAuthForm({ ...authForm, role: e.target.value })
                   }
                   required
                 >
@@ -1607,23 +1773,16 @@ export default function App() {
               placeholder="Email Address"
               value={authForm.email}
               onChange={(e) =>
-                setAuthForm({
-                  ...authForm,
-                  email: e.target.value,
-                })
+                setAuthForm({ ...authForm, email: e.target.value })
               }
               required
             />
-
             <input
               type="password"
               placeholder="Password"
               value={authForm.password}
               onChange={(e) =>
-                setAuthForm({
-                  ...authForm,
-                  password: e.target.value,
-                })
+                setAuthForm({ ...authForm, password: e.target.value })
               }
               required
             />
@@ -1647,9 +1806,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => {
-                setAuthMode(
-                  authMode === "login" ? "register" : "login"
-                );
+                setAuthMode(authMode === "login" ? "register" : "login");
                 setAuthError("");
                 setAuthSuccess("");
               }}
@@ -1664,7 +1821,6 @@ export default function App() {
                 ? "New here? Create Account"
                 : "Already have an account? Login"}
             </button>
-
           </form>
         </main>
       )}
@@ -1682,7 +1838,6 @@ export default function App() {
             zIndex: 9999,
           }}
         >
-
           <div
             style={{
               background: "#fff",
@@ -1692,7 +1847,6 @@ export default function App() {
               maxWidth: "92vw",
             }}
           >
-
             <div
               style={{
                 display: "flex",
@@ -1701,7 +1855,6 @@ export default function App() {
                 marginBottom: "12px",
               }}
             >
-
               <h3 style={{ margin: 0 }}>
                 {activeModal === "sos"
                   ? "🚨 Emergency SOS"
@@ -1709,7 +1862,6 @@ export default function App() {
                   ? "🔔 Notifications"
                   : "💬 Direct Chat"}
               </h3>
-
               <button
                 onClick={() => setActiveModal(null)}
                 style={{
@@ -1721,7 +1873,6 @@ export default function App() {
               >
                 ✕
               </button>
-
             </div>
 
             {activeModal === "sos" && (
@@ -1730,27 +1881,50 @@ export default function App() {
                   Emergency Police / Ambulance: <strong>112</strong>
                 </p>
                 <p>
-                  For emergencies, contact the appropriate local emergency service.
+                  For emergencies, contact the appropriate local emergency
+                  service.
                 </p>
               </div>
             )}
 
             {activeModal === "notifications" && (
-              <ul style={{ paddingLeft: "18px" }}>
-                {notifications.map((n, i) => (
-                  <li
-                    key={i}
-                    style={{ marginBottom: "8px", fontSize: "13px" }}
-                  >
-                    {n}
-                  </li>
-                ))}
-              </ul>
+              <div>
+                <ul style={{ paddingLeft: "18px" }}>
+                  {notifications.map((n, i) => (
+                    <li
+                      key={i}
+                      style={{ marginBottom: "8px", fontSize: "13px" }}
+                    >
+                      {n}
+                    </li>
+                  ))}
+                </ul>
+                <button
+                  onClick={handleMarkAllRead}
+                  className="primary-cta"
+                  style={{ width: "100%", marginTop: "8px", fontSize: "12px" }}
+                >
+                  ✓ Mark all as read
+                </button>
+              </div>
             )}
 
             {activeModal === "chat" && (
               <div>
-
+                <input
+                  type="number"
+                  placeholder="Receiver User ID (e.g., 2)"
+                  value={chatReceiverId}
+                  onChange={(e) => setChatReceiverId(e.target.value)}
+                  style={{
+                    width: "100%",
+                    padding: "6px 10px",
+                    marginBottom: "8px",
+                    borderRadius: "8px",
+                    border: "1px solid #ccc",
+                    fontSize: "12px",
+                  }}
+                />
                 <div
                   style={{
                     maxHeight: "200px",
@@ -1761,23 +1935,16 @@ export default function App() {
                     borderRadius: "10px",
                   }}
                 >
-
                   {chatMessages.map((m, i) => (
-                    <p
-                      key={i}
-                      style={{ margin: "4px 0", fontSize: "13px" }}
-                    >
+                    <p key={i} style={{ margin: "4px 0", fontSize: "13px" }}>
                       <strong>{m.sender}:</strong> {m.text}
                     </p>
                   ))}
-
                 </div>
-
                 <form
                   onSubmit={handleSendChat}
                   style={{ display: "flex", gap: "8px" }}
                 >
-
                   <input
                     type="text"
                     placeholder="Type message..."
@@ -1790,20 +1957,15 @@ export default function App() {
                       border: "1px solid #ccc",
                     }}
                   />
-
                   <button type="submit" className="primary-cta">
                     Send
                   </button>
-
                 </form>
-
               </div>
             )}
-
           </div>
         </div>
       )}
-
     </div>
   );
 }
