@@ -36,6 +36,7 @@ class WorkerProfileViewSet(viewsets.ModelViewSet):
     ).filter(user__is_active=True)
 
     serializer_class = WorkerProfileSerializer
+
     filter_backends = [filters.SearchFilter]
     search_fields = [
         "user__username",
@@ -87,6 +88,24 @@ class WorkerProfileViewSet(viewsets.ModelViewSet):
             )
 
         serializer.save(user=self.request.user)
+
+    def perform_update(self, serializer):
+        user = self.request.user
+
+        is_admin = user.is_superuser or user.is_staff
+
+        if is_admin:
+            # Admin can change verification status only.
+            allowed_fields = {"is_verified"}
+
+            if not set(serializer.validated_data.keys()).issubset(
+                allowed_fields
+            ):
+                raise PermissionDenied(
+                    "Admin can only update worker verification status."
+                )
+
+        serializer.save()
 
     @action(
         detail=False,

@@ -56,20 +56,25 @@ class PostViewSet(viewsets.ModelViewSet):
     serializer_class = PostSerializer
 
     def get_queryset(self):
-        queryset = Post.objects.select_related("user").prefetch_related(
+        queryset = Post.objects.select_related(
+            "user"
+        ).prefetch_related(
             "likes", "comments"
         )
 
         hidden_users = get_blocked_user_ids(self.request.user)
 
         if hidden_users:
-            queryset = queryset.exclude(user_id__in=hidden_users)
+            queryset = queryset.exclude(
+                user_id__in=hidden_users
+            )
 
         return queryset
 
     def get_permissions(self):
         if self.action in ["list", "retrieve"]:
             return [permissions.AllowAny()]
+
         return [permissions.IsAuthenticated()]
 
     def perform_create(self, serializer):
@@ -77,12 +82,18 @@ class PostViewSet(viewsets.ModelViewSet):
 
     def perform_update(self, serializer):
         if serializer.instance.user_id != self.request.user.id:
-            raise PermissionDenied("You can update only your own posts.")
+            raise PermissionDenied(
+                "You can update only your own posts."
+            )
+
         serializer.save()
 
     def perform_destroy(self, instance):
         if instance.user_id != self.request.user.id:
-            raise PermissionDenied("You can delete only your own posts.")
+            raise PermissionDenied(
+                "You can delete only your own posts."
+            )
+
         instance.delete()
 
 
@@ -90,20 +101,25 @@ class ReelViewSet(viewsets.ModelViewSet):
     serializer_class = ReelSerializer
 
     def get_queryset(self):
-        queryset = Reel.objects.select_related("user").prefetch_related(
+        queryset = Reel.objects.select_related(
+            "user"
+        ).prefetch_related(
             "likes", "comments"
         )
 
         hidden_users = get_blocked_user_ids(self.request.user)
 
         if hidden_users:
-            queryset = queryset.exclude(user_id__in=hidden_users)
+            queryset = queryset.exclude(
+                user_id__in=hidden_users
+            )
 
         return queryset
 
     def get_permissions(self):
         if self.action in ["list", "retrieve"]:
             return [permissions.AllowAny()]
+
         return [permissions.IsAuthenticated()]
 
     def perform_create(self, serializer):
@@ -111,26 +127,46 @@ class ReelViewSet(viewsets.ModelViewSet):
 
     def perform_update(self, serializer):
         if serializer.instance.user_id != self.request.user.id:
-            raise PermissionDenied("You can update only your own reels.")
+            raise PermissionDenied(
+                "You can update only your own reels."
+            )
+
         serializer.save()
 
     def perform_destroy(self, instance):
         if instance.user_id != self.request.user.id:
-            raise PermissionDenied("You can delete only your own reels.")
+            raise PermissionDenied(
+                "You can delete only your own reels."
+            )
+
         instance.delete()
 
 
 class LikeViewSet(viewsets.ModelViewSet):
     serializer_class = LikeSerializer
-    http_method_names = ["get", "post", "delete", "head", "options"]
+    http_method_names = [
+        "get", "post", "delete", "head", "options"
+    ]
 
     def get_permissions(self):
         if self.action == "list":
             return [permissions.AllowAny()]
+
         return [permissions.IsAuthenticated()]
 
     def get_queryset(self):
-        return Like.objects.select_related("user", "post", "reel")
+        queryset = Like.objects.select_related(
+            "user", "post", "reel"
+        )
+
+        hidden_users = get_blocked_user_ids(self.request.user)
+
+        if hidden_users:
+            queryset = queryset.exclude(
+                user_id__in=hidden_users
+            )
+
+        return queryset
 
     def perform_create(self, serializer):
         post = serializer.validated_data.get("post")
@@ -152,7 +188,10 @@ class LikeViewSet(viewsets.ModelViewSet):
             lookup["reel"] = reel
             target_user = reel.user
 
-        prevent_blocked_interaction(self.request.user, target_user)
+        prevent_blocked_interaction(
+            self.request.user,
+            target_user
+        )
 
         if Like.objects.filter(**lookup).exists():
             raise ValidationError(
@@ -166,16 +205,20 @@ class LikeViewSet(viewsets.ModelViewSet):
             raise PermissionDenied(
                 "You can remove only your own likes."
             )
+
         instance.delete()
 
 
 class CommentViewSet(viewsets.ModelViewSet):
     serializer_class = CommentSerializer
-    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+    http_method_names = [
+        "get", "post", "patch", "delete", "head", "options"
+    ]
 
     def get_permissions(self):
         if self.action in ["list", "retrieve"]:
             return [permissions.AllowAny()]
+
         return [permissions.IsAuthenticated()]
 
     def get_queryset(self):
@@ -215,7 +258,10 @@ class CommentViewSet(viewsets.ModelViewSet):
 
         target_user = post.user if post is not None else reel.user
 
-        prevent_blocked_interaction(self.request.user, target_user)
+        prevent_blocked_interaction(
+            self.request.user,
+            target_user
+        )
 
         serializer.save(user=self.request.user)
 
@@ -224,6 +270,7 @@ class CommentViewSet(viewsets.ModelViewSet):
             raise PermissionDenied(
                 "You can edit only your own comments."
             )
+
         serializer.save()
 
     def perform_destroy(self, instance):
@@ -231,6 +278,7 @@ class CommentViewSet(viewsets.ModelViewSet):
             raise PermissionDenied(
                 "You can delete only your own comments."
             )
+
         instance.delete()
 
 
@@ -244,7 +292,9 @@ class ReportViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         return Report.objects.filter(
             reporter=self.request.user
-        ).select_related("reporter", "reported_user")
+        ).select_related(
+            "reporter", "reported_user"
+        )
 
     def perform_create(self, serializer):
         reported_user = serializer.validated_data.get("reported_user")
@@ -253,6 +303,7 @@ class ReportViewSet(viewsets.ModelViewSet):
         comment = serializer.validated_data.get("comment")
 
         targets = [reported_user, post, reel, comment]
+
         selected_targets = [
             item for item in targets if item is not None
         ]
@@ -263,14 +314,18 @@ class ReportViewSet(viewsets.ModelViewSet):
             )
 
         if reported_user is not None and reported_user == self.request.user:
-            raise ValidationError("You cannot report yourself.")
+            raise ValidationError(
+                "You cannot report yourself."
+            )
 
         serializer.save(reporter=self.request.user)
 
 
 class BlockViewSet(viewsets.ModelViewSet):
     serializer_class = BlockSerializer
-    http_method_names = ["get", "post", "delete", "head", "options"]
+    http_method_names = [
+        "get", "post", "delete", "head", "options"
+    ]
 
     def get_permissions(self):
         return [permissions.IsAuthenticated()]
@@ -278,13 +333,17 @@ class BlockViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         return Block.objects.filter(
             blocker=self.request.user
-        ).select_related("blocker", "blocked")
+        ).select_related(
+            "blocker", "blocked"
+        )
 
     def perform_create(self, serializer):
         blocked_user = serializer.validated_data.get("blocked")
 
         if blocked_user == self.request.user:
-            raise ValidationError("You cannot block yourself.")
+            raise ValidationError(
+                "You cannot block yourself."
+            )
 
         if Block.objects.filter(
             blocker=self.request.user,

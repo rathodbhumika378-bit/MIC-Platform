@@ -1,4 +1,3 @@
-
 from rest_framework import viewsets, permissions
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
@@ -8,13 +7,30 @@ from .serializers import JobSerializer, BookingSerializer, ReviewSerializer
 from communications.models import Notification
 
 
+def sync_job_status(job):
+    bookings = job.bookings.all()
+
+    if bookings.filter(status__in=["accepted", "in_progress"]).exists():
+        new_job_status = "assigned"
+
+    elif bookings.filter(status="completed").exists():
+        new_job_status = "completed"
+
+    else:
+        new_job_status = "open"
+
+    if job.status != new_job_status:
+        job.status = new_job_status
+        job.save(update_fields=["status"])
+
+
 class JobViewSet(viewsets.ModelViewSet):
     serializer_class = JobSerializer
 
     def get_queryset(self):
         qs = Job.objects.select_related("customer", "category")
 
-        if self.request.user.is_staff:
+        if self.request.user.is_staff or self.request.user.is_superuser:
             return qs
 
         if self.request.user.is_authenticated:
@@ -63,7 +79,7 @@ class BookingViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         user = self.request.user
 
-        if user.is_staff:
+        if user.is_staff or user.is_superuser:
             return Booking.objects.all().select_related(
                 "job", "customer", "worker"
             )
@@ -92,16 +108,12 @@ class BookingViewSet(viewsets.ModelViewSet):
             )
 
         if job.status != "open":
-            raise ValidationError(
-                "This job is not open."
-            )
+            raise ValidationError("This job is not open.")
 
         if not worker.is_available:
-            raise ValidationError(
-                "This worker is not available."
-            )
+            raise ValidationError("This worker is not available.")
 
-        booking = serializer.save(customer=self.request.user)
+        serializer.save(customer=self.request.user)
 
         Notification.objects.create(
             recipient=worker.user,
@@ -113,18 +125,48 @@ class BookingViewSet(viewsets.ModelViewSet):
 
     def partial_update(self, request, *args, **kwargs):
         booking = self.get_object()
+        new_status = request.data.get("status")
+
+        if request.user.role == "customer":
+            if booking.customer_id != request.user.id:
+                raise PermissionDenied(
+                    "You can cancel only your own bookings."
+                )
+
+            if new_status != "cancelled":
+                raise PermissionDenied(
+                    "Customers can only cancel bookings."
+                )
+
+            if booking.status not in ["requested", "accepted"]:
+                raise ValidationError(
+                    "This booking can no longer be cancelled."
+                )
+
+            booking.status = "cancelled"
+            booking.save(update_fields=["status"])
+
+            sync_job_status(booking.job)
+
+            Notification.objects.create(
+                recipient=booking.worker.user,
+                sender=request.user,
+                notification_type="job_update",
+                title="Booking Cancelled",
+                message="The customer has cancelled the booking."
+            )
+
+            return Response(self.get_serializer(booking).data)
 
         if request.user.role != "worker":
             raise PermissionDenied(
-                "Only workers can update bookings."
+                "Only the customer or assigned worker can update this booking."
             )
 
         if booking.worker.user_id != request.user.id:
             raise PermissionDenied(
                 "You can update only your own bookings."
             )
-
-        new_status = request.data.get("status")
 
         transitions = {
             "requested": ["accepted", "rejected"],
@@ -139,6 +181,8 @@ class BookingViewSet(viewsets.ModelViewSet):
 
         booking.status = new_status
         booking.save(update_fields=["status"])
+
+        sync_job_status(booking.job)
 
         notification_details = {
             "accepted": (
@@ -160,6 +204,11 @@ class BookingViewSet(viewsets.ModelViewSet):
                 "job_update",
                 "Work Completed",
                 "Your booked work has been completed."
+            ),
+            "cancelled": (
+                "job_update",
+                "Booking Cancelled",
+                "The worker has cancelled the booking."
             ),
         }
 
@@ -195,16 +244,12 @@ class ReviewViewSet(viewsets.ModelViewSet):
         worker_id = self.request.query_params.get("worker")
 
         if worker_id:
-            queryset = queryset.filter(
-                worker_id=worker_id
-            )
+            queryset = queryset.filter(worker_id=worker_id)
 
         booking_id = self.request.query_params.get("booking")
 
         if booking_id:
-            queryset = queryset.filter(
-                booking_id=booking_id
-            )
+            queryset = queryset.filter(booking_id=booking_id)
 
         return queryset
 

@@ -11,12 +11,15 @@ load_dotenv(BASE_DIR / ".env")
 # BASIC SECURITY SETTINGS
 # ==============================
 
-SECRET_KEY = os.getenv(
-    "SECRET_KEY",
-    "dev-only-change-this-key"
-)
-
 DEBUG = os.getenv("DEBUG", "True").lower() == "true"
+
+SECRET_KEY = os.getenv("SECRET_KEY")
+
+if not SECRET_KEY:
+    if DEBUG:
+        SECRET_KEY = "dev-only-change-this-key"
+    else:
+        raise ValueError("SECRET_KEY must be set in production.")
 
 ALLOWED_HOSTS = [
     host.strip()
@@ -27,6 +30,9 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
+if not DEBUG and not ALLOWED_HOSTS:
+    raise ValueError("ALLOWED_HOSTS must be set in production.")
+
 # ==============================
 # HTTPS AND SECURITY SETTINGS
 # ==============================
@@ -36,7 +42,7 @@ SECURE_SSL_REDIRECT = not DEBUG
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 
-SECURE_HSTS_SECONDS = 3600 if not DEBUG else 0
+SECURE_HSTS_SECONDS = 31536000 if not DEBUG else 0
 SECURE_HSTS_INCLUDE_SUBDOMAINS = False
 SECURE_HSTS_PRELOAD = False
 

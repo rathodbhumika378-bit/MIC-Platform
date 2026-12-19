@@ -1,6 +1,7 @@
 
 from django.conf import settings
 from django.db import models
+from django.db.models import Q
 
 
 class Post(models.Model):
@@ -73,13 +74,20 @@ class Like(models.Model):
         constraints = [
             models.UniqueConstraint(
                 fields=["user", "post"],
-                condition=models.Q(post__isnull=False),
+                condition=Q(post__isnull=False),
                 name="unique_user_post_like"
             ),
             models.UniqueConstraint(
                 fields=["user", "reel"],
-                condition=models.Q(reel__isnull=False),
+                condition=Q(reel__isnull=False),
                 name="unique_user_reel_like"
+            ),
+            models.CheckConstraint(
+                condition=(
+                    Q(post__isnull=False, reel__isnull=True) |
+                    Q(post__isnull=True, reel__isnull=False)
+                ),
+                name="like_one_target"
             ),
         ]
 
@@ -112,6 +120,15 @@ class Comment(models.Model):
 
     class Meta:
         ordering = ["created_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    Q(post__isnull=False, reel__isnull=True) |
+                    Q(post__isnull=True, reel__isnull=False)
+                ),
+                name="comment_one_target"
+            ),
+        ]
 
     def __str__(self):
         return f"Comment by {self.user.username}"
@@ -175,6 +192,37 @@ class Report(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    Q(
+                        reported_user__isnull=False,
+                        post__isnull=True,
+                        reel__isnull=True,
+                        comment__isnull=True
+                    ) |
+                    Q(
+                        reported_user__isnull=True,
+                        post__isnull=False,
+                        reel__isnull=True,
+                        comment__isnull=True
+                    ) |
+                    Q(
+                        reported_user__isnull=True,
+                        post__isnull=True,
+                        reel__isnull=False,
+                        comment__isnull=True
+                    ) |
+                    Q(
+                        reported_user__isnull=True,
+                        post__isnull=True,
+                        reel__isnull=True,
+                        comment__isnull=False
+                    )
+                ),
+                name="report_one_target"
+            ),
+        ]
 
     def __str__(self):
         return f"Report #{self.id} - {self.reason}"
