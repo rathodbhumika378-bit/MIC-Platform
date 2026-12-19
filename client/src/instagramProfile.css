@@ -1,0 +1,859 @@
+/* =================================
+   INSTAGRAM / MIC MAIN THEME
+================================= */
+
+.insta-shell {
+  --bg: #0b0d10;
+  --surface: #14171c;
+  --surface-alt: #1e232b;
+  --border: #303642;
+  --text: #f9fafb;
+  --muted: #9ca3af;
+  --accent: #ff6b4a;
+  --accent-grad: linear-gradient(45deg, #f59e0b, #ef4444, #ec4899);
+
+  background: var(--bg);
+  color: var(--text);
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+  font-family: "Poppins", Arial, sans-serif;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  margin-top: 16px;
+  overflow: hidden;
+  transition: 0.3s;
+}
+
+.insta-shell.insta-light {
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-alt: #f3f4f6;
+  --border: #e5e7eb;
+  --text: #111827;
+  --muted: #6b7280;
+  --accent: #ff5a36;
+}
+
+.insta-shell.insta-dark {
+  --bg: #0b0d10;
+  --surface: #14171c;
+  --surface-alt: #1e232b;
+  --border: #303642;
+  --text: #f9fafb;
+  --muted: #9ca3af;
+  --accent: #ff6b4a;
+}
+
+.insta-shell *,
+.insta-shell *::before,
+.insta-shell *::after {
+  box-sizing: border-box;
+}
+
+/* =================================
+   MAIN THREE COLUMN LAYOUT
+================================= */
+
+.insta-layout {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr) 260px;
+  width: 100%;
+  min-height: 88vh;
+  align-items: stretch;
+}
+
+/* =================================
+   LEFT SIDEBAR
+================================= */
+
+.insta-sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 22px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.insta-logo-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px 22px;
+}
+
+.insta-logo-badge {
+  background: var(--accent-grad);
+  color: white;
+  font-weight: 800;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.insta-logo-text {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.insta-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.insta-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  padding: 12px 10px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: 0.2s;
+}
+
+.insta-menu button:hover,
+.insta-menu button.active {
+  background: var(--surface-alt);
+  font-weight: 700;
+}
+
+.insta-menu button.create-highlight {
+  background: var(--accent);
+  color: white;
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.badge-pill {
+  margin-left: auto;
+  background: var(--accent);
+  color: white;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 20px;
+}
+
+/* =================================
+   CENTER FEED
+================================= */
+
+.insta-center {
+  padding: 20px 18px;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+}
+
+/* =================================
+   STORIES
+================================= */
+
+.insta-stories-bar {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 20px;
+  scrollbar-width: thin;
+}
+
+.story-bubble {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+  width: 68px;
+}
+
+.story-avatar-ring {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  padding: 2.5px;
+  background: var(--accent-grad);
+}
+
+.story-avatar-ring.no-story {
+  background: var(--border);
+}
+
+.story-avatar-ring img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2.5px solid var(--surface);
+}
+
+.story-plus-badge {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  background: #0095f6;
+  color: white;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--surface);
+}
+
+.story-bubble span {
+  font-size: 11px;
+  color: var(--text);
+  max-width: 66px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* =================================
+   POST CARD
+================================= */
+
+.insta-post-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin-bottom: 22px;
+  overflow: hidden;
+  width: 100%;
+}
+
+.insta-post-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+}
+
+.insta-author-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.insta-author-info img {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.insta-author-info strong {
+  display: block;
+  font-size: 13px;
+}
+
+.insta-author-info span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* =================================
+   PHOTO AND VIDEO
+================================= */
+
+.insta-media-container {
+  position: relative;
+  background: #000;
+  max-height: 460px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.insta-media-container img,
+.insta-media-container video {
+  width: 100%;
+  max-height: 460px;
+  object-fit: contain;
+  display: block;
+}
+
+.reel-tag {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: rgba(0,0,0,0.7);
+  color: white;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* =================================
+   POST ACTIONS
+================================= */
+
+.insta-post-body {
+  padding: 12px 14px;
+}
+
+.insta-action-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.insta-left-actions {
+  display: flex;
+  gap: 14px;
+}
+
+.insta-icon-btn {
+  background: none;
+  border: none;
+  color: var(--text);
+  font-size: 21px;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+}
+
+.insta-icon-btn:hover {
+  transform: scale(1.1);
+}
+
+.insta-likes-text {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+
+.insta-caption-text {
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+
+.insta-comments-box {
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.insta-comments-box p {
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
+
+.insta-comment-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  margin-top: 8px;
+}
+
+.insta-comment-bar input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+}
+
+.insta-comment-bar button {
+  background: none;
+  border: none;
+  color: #0095f6;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* =================================
+   RIGHT PROFILE SIDEBAR
+================================= */
+
+.insta-right-panel {
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  padding: 22px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  width: 100%;
+  visibility: visible;
+}
+
+.rahi-card {
+  background: var(--surface-alt);
+  padding: 15px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  width: 100%;
+}
+
+.rahi-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.rahi-top img {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--accent);
+  flex-shrink: 0;
+}
+
+.rahi-top h4 {
+  margin: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.rahi-top span {
+  font-size: 11px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.rahi-bio {
+  font-size: 12px;
+  color: var(--text);
+  margin: 10px 0;
+  line-height: 1.5;
+}
+
+.rahi-stats {
+  display: flex;
+  justify-content: space-around;
+  gap: 5px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 10px;
+  font-size: 11px;
+  text-align: center;
+}
+
+.rahi-edit-btn {
+  width: 100%;
+  padding: 9px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.rahi-edit-btn:hover {
+  background: var(--accent);
+  color: white;
+}
+
+/* =================================
+   FOLLOW REQUESTS
+================================= */
+
+.req-section {
+  width: 100%;
+  min-width: 0;
+}
+
+.req-section h5 {
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.req-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 14px;
+  min-width: 0;
+}
+
+.req-row img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.req-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.req-meta strong {
+  display: block;
+  font-size: 11px;
+}
+
+.req-meta span {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.btn-accept {
+  background: #0095f6;
+  color: white;
+  border: none;
+  padding: 6px 8px;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-decline {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 5px 7px;
+  border-radius: 7px;
+  font-size: 10px;
+  cursor: pointer;
+  margin-left: 3px;
+}
+
+/* =================================
+   DIRECT MESSAGES
+================================= */
+
+.dm-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  display: grid;
+  grid-template-columns: minmax(110px, 200px) minmax(0, 1fr);
+  height: 500px;
+  overflow: hidden;
+  width: 100%;
+}
+
+.dm-users {
+  border-right: 1px solid var(--border);
+  padding: 10px;
+  overflow-y: auto;
+}
+
+.dm-user-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px;
+  border-radius: 10px;
+  cursor: pointer;
+  margin-bottom: 6px;
+  min-width: 0;
+}
+
+.dm-user-item.active {
+  background: var(--surface-alt);
+}
+
+.dm-user-item img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.dm-chat-area {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px;
+  min-width: 0;
+}
+
+.dm-messages {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dm-bubble {
+  padding: 9px 13px;
+  border-radius: 16px;
+  max-width: 85%;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.dm-bubble.them {
+  background: var(--surface-alt);
+  align-self: flex-start;
+}
+
+.dm-bubble.me {
+  background: #0095f6;
+  color: white;
+  align-self: flex-end;
+}
+
+.dm-input-row {
+  display: flex;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.dm-input-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  outline: none;
+}
+
+.dm-input-row button {
+  background: #0095f6;
+  color: white;
+  border: none;
+  padding: 0 14px;
+  border-radius: 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* =================================
+   PROFILE GRID
+================================= */
+
+.profile-grid-view {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.profile-grid-tile {
+  aspect-ratio: 1 / 1;
+  background: #000;
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+}
+
+.profile-grid-tile img,
+.profile-grid-tile video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* =================================
+   MODALS
+================================= */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 15px;
+}
+
+.modal-card {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 22px;
+  width: 400px;
+  max-width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal-card input[type="text"],
+.modal-card textarea,
+.modal-card select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-family: inherit;
+}
+
+.modal-card input[type="file"] {
+  max-width: 100%;
+  color: var(--text);
+}
+
+.preview-box img,
+.preview-box video {
+  width: 100%;
+  max-height: 200px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.modal-actions button {
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* =================================
+   LAPTOP RESPONSIVE
+================================= */
+
+@media (min-width: 761px) and (max-width: 1000px) {
+  .insta-layout {
+    grid-template-columns: 155px minmax(0, 1fr) 225px;
+  }
+
+  .insta-sidebar {
+    padding: 18px 8px;
+  }
+
+  .insta-center {
+    padding: 15px 10px;
+  }
+
+  .insta-right-panel {
+    padding: 18px 10px;
+  }
+
+  .req-row {
+    gap: 5px;
+  }
+}
+
+/* =================================
+   MOBILE RESPONSIVE
+================================= */
+
+@media (max-width: 760px) {
+  .insta-shell {
+    border-radius: 10px;
+    margin-top: 8px;
+  }
+
+  .insta-layout {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .insta-sidebar {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .insta-logo-row {
+    padding-bottom: 10px;
+  }
+
+  .insta-menu {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .insta-menu button {
+    width: auto;
+    padding: 9px 10px;
+  }
+
+  .insta-center {
+    padding: 12px;
+    width: 100%;
+  }
+
+  .insta-right-panel {
+    display: flex;
+    width: 100%;
+    border-left: none;
+    border-top: 1px solid var(--border);
+    padding: 15px;
+  }
+
+  .dm-box {
+    grid-template-columns: 105px minmax(0, 1fr);
+    height: 450px;
+  }
+
+  .dm-users {
+    padding: 5px;
+  }
+
+  .dm-user-item {
+    padding: 6px;
+  }
+
+  .dm-chat-area {
+    padding: 8px;
+  }
+
+  .insta-media-container img,
+  .insta-media-container video {
+    max-height: 380px;
+  }
+
+  .profile-grid-view {
+    gap: 5px;
+  }
+}
