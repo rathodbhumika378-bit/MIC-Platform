@@ -1,11 +1,34 @@
-
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./App.css";
 
 function CommunityManagement() {
   const [requests, setRequests] = useState([]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const token = localStorage.getItem("micAccessToken");
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+
+    setLoading(true);
+    fetch("http://127.0.0.1:8000/api/social/posts/", { headers })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        const list = Array.isArray(data) ? data : data.results || [];
+        const mapped = list.map((p) => ({
+          id: p.id,
+          category: "Community Post",
+          name: p.user_name || "MIC User",
+          description: p.caption || "—",
+          location: p.city || "Ahmedabad",
+          status: "Pending",
+        }));
+        setRequests(mapped);
+      })
+      .catch((err) => console.error("Community load error:", err))
+      .finally(() => setLoading(false));
+  }, []);
 
   const updateStatus = (id, status) => {
     setRequests((prev) =>
@@ -21,8 +44,7 @@ function CommunityManagement() {
         .toLowerCase()
         .includes(search.toLowerCase());
 
-    const matchesFilter =
-      filter === "All" || request.status === filter;
+    const matchesFilter = filter === "All" || request.status === filter;
 
     return matchesSearch && matchesFilter;
   });
@@ -30,7 +52,7 @@ function CommunityManagement() {
   return (
     <div className="module-panel">
       <h2>Community Management</h2>
-      <p>Manage community help requests and their status.</p>
+      <p>Manage community help requests and posts.</p>
 
       <div className="verification-toolbar">
         <input
@@ -40,10 +62,7 @@ function CommunityManagement() {
           onChange={(e) => setSearch(e.target.value)}
         />
 
-        <select
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-        >
+        <select value={filter} onChange={(e) => setFilter(e.target.value)}>
           <option value="All">All Statuses</option>
           <option value="Pending">Pending</option>
           <option value="In Progress">In Progress</option>
@@ -51,7 +70,10 @@ function CommunityManagement() {
         </select>
       </div>
 
-      <h3>Community Help Requests ({filteredRequests.length})</h3>
+      <h3>
+        Community Help Requests ({filteredRequests.length}){" "}
+        {loading ? "Loading..." : ""}
+      </h3>
 
       <div className="verification-table">
         <table>
@@ -92,18 +114,15 @@ function CommunityManagement() {
             ) : (
               <tr>
                 <td colSpan="6" className="verification-empty">
-                  No community help requests found.
+                  {loading
+                    ? "Loading community requests..."
+                    : "No community help requests found."}
                 </td>
               </tr>
             )}
           </tbody>
         </table>
       </div>
-
-      <p className="verification-note">
-        Note: Community help requests will be loaded from the
-        backend API after integration.
-      </p>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./App.css";
 import "./MICHome.css";
 
@@ -57,11 +57,58 @@ function AdminDashboard({
 
   const allFeatures = [...adminFeatures, ...micFeatures];
 
+  const [counts, setCounts] = useState({
+    users: 0,
+    businesses: 0,
+    pending: 0,
+    jobs: 0,
+  });
+
+  useEffect(() => {
+    const token = localStorage.getItem("micAccessToken");
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+
+    const fetchWithFallback = async (url) => {
+      try {
+        let res = await fetch(url, { headers });
+        if (res.status === 401 && token) {
+          res = await fetch(url);
+        }
+        return res.ok ? await res.json() : [];
+      } catch {
+        return [];
+      }
+    };
+
+    Promise.all([
+      fetchWithFallback("http://127.0.0.1:8000/api/workers/profiles/"),
+      fetchWithFallback("http://127.0.0.1:8000/api/jobs/posts/"),
+      fetchWithFallback("http://127.0.0.1:8000/api/jobs/bookings/"),
+    ]).then(([workersData, jobsData, bookingsData]) => {
+      const workersList = Array.isArray(workersData)
+        ? workersData
+        : workersData.results || [];
+      const jobsList = Array.isArray(jobsData)
+        ? jobsData
+        : jobsData.results || [];
+      const bookingsList = Array.isArray(bookingsData)
+        ? bookingsData
+        : bookingsData.results || [];
+
+      setCounts({
+        users: workersList.length,
+        businesses: bookingsList.length,
+        pending: workersList.filter((w) => !w.is_verified).length,
+        jobs: jobsList.length,
+      });
+    });
+  }, []);
+
   const stats = [
-    { title: "Total Users", value: "0", icon: "👥" },
-    { title: "Total Businesses", value: "0", icon: "🏢" },
-    { title: "Pending Verification", value: "0", icon: "🛡️" },
-    { title: "Total Jobs", value: "0", icon: "💼" }
+    { title: "Total Users", value: String(counts.users), icon: "👥" },
+    { title: "Total Bookings", value: String(counts.businesses), icon: "📅" },
+    { title: "Pending Verification", value: String(counts.pending), icon: "🛡️" },
+    { title: "Total Jobs", value: String(counts.jobs), icon: "💼" },
   ];
 
   const openFeature = (feature) => {
@@ -325,21 +372,21 @@ function AdminDashboard({
         {/* ADMIN MODULE PAGES */}
 
         {adminFeatures.some(feature => feature.name === activePage) && (
-  <section className="mic-module-content">
+          <section className="mic-module-content">
 
-    {renderAdminModule()}
+            {renderAdminModule()}
 
-    <div className="module-back-wrapper">
-      <button
-        className="module-back-btn"
-        onClick={() => setActivePage("Admin Management")}
-      >
-        ← Back to Admin Management
-      </button>
-    </div>
+            <div className="module-back-wrapper">
+              <button
+                className="module-back-btn"
+                onClick={() => setActivePage("Admin Management")}
+              >
+                ← Back to Admin Management
+              </button>
+            </div>
 
-  </section>
-)}
+          </section>
+        )}
 
       </main>
     </div>

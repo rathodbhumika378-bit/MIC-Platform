@@ -1,5 +1,4 @@
-
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./App.css";
 
 function LearningCertificates() {
@@ -13,6 +12,39 @@ function LearningCertificates() {
     description: "",
   });
 
+  useEffect(() => {
+    const saved = localStorage.getItem("micLearningRecords");
+    if (saved) {
+      setCourses(JSON.parse(saved));
+    } else {
+      const defaults = [
+        {
+          id: 1,
+          title: "Electrical Safety & Wiring",
+          category: "Electrician",
+          type: "Course",
+          description: "Basic wiring, earthing and safety standards.",
+        },
+        {
+          id: 2,
+          title: "Modern Plumbing & Fittings",
+          category: "Plumber",
+          type: "Course",
+          description: "Bathroom fittings, pipe leakage and maintenance.",
+        },
+        {
+          id: 3,
+          title: "Digital QR ID & Online Growth",
+          category: "General",
+          type: "Certificate",
+          description: "How to grow bookings using MIC Digital Skill ID.",
+        },
+      ];
+      setCourses(defaults);
+      localStorage.setItem("micLearningRecords", JSON.stringify(defaults));
+    }
+  }, []);
+
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
@@ -25,10 +57,9 @@ function LearningCertificates() {
       return;
     }
 
-    setCourses((prev) => [
-      ...prev,
-      { ...form, id: Date.now() },
-    ]);
+    const updated = [...courses, { ...form, id: Date.now() }];
+    setCourses(updated);
+    localStorage.setItem("micLearningRecords", JSON.stringify(updated));
 
     setForm({
       title: "",
@@ -42,7 +73,9 @@ function LearningCertificates() {
 
   const deleteContent = (id) => {
     if (window.confirm("Are you sure you want to delete this content?")) {
-      setCourses((prev) => prev.filter((item) => item.id !== id));
+      const updated = courses.filter((item) => item.id !== id);
+      setCourses(updated);
+      localStorage.setItem("micLearningRecords", JSON.stringify(updated));
     }
   };
 
@@ -76,11 +109,7 @@ function LearningCertificates() {
           onChange={handleChange}
         />
 
-        <select
-          name="type"
-          value={form.type}
-          onChange={handleChange}
-        >
+        <select name="type" value={form.type} onChange={handleChange}>
           <option value="Course">Course</option>
           <option value="Quiz">Quiz</option>
           <option value="Certificate">Certificate</option>
@@ -148,11 +177,6 @@ function LearningCertificates() {
           </tbody>
         </table>
       </div>
-
-      <p className="verification-note">
-        Note: Learning content and certificate records will be
-        connected to the backend API after integration.
-      </p>
     </div>
   );
 }

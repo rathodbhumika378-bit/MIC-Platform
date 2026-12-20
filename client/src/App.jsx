@@ -2,6 +2,7 @@ import API, { SOCIAL_API } from "./api";
 import React, { useState, useEffect } from "react";
 import LocationMap from "./LocationMap.jsx";
 import InstagramProfile from "./instagramProfile.jsx";
+import AdminDashboard from "../../src/AdminDashboard.jsx";
 import "./App.css";
 
 const fallbackImage =
@@ -362,45 +363,6 @@ export default function App() {
       })
       .catch((err) => console.error("Workers load error:", err));
   }, []);
-
-  // Live Admin Dashboard Stats from MySQL (mic_db)
-  const [adminStats, setAdminStats] = useState({
-    partners: 0,
-    bookings: 0,
-    loading: false,
-  });
-
-  useEffect(() => {
-    if (activeTab !== "admin") return;
-
-    const token = localStorage.getItem("micAccessToken");
-    const headers = token ? { Authorization: `Bearer ${token}` } : {};
-
-    setAdminStats((prev) => ({ ...prev, loading: true }));
-
-    Promise.all([
-      fetch("http://127.0.0.1:8000/api/workers/profiles/", { headers })
-        .then((res) => (res.ok ? res.json() : []))
-        .catch(() => []),
-      fetch("http://127.0.0.1:8000/api/jobs/bookings/", { headers })
-        .then((res) => (res.ok ? res.json() : []))
-        .catch(() => []),
-    ]).then(([workersData, bookingsData]) => {
-      const workersCount = Array.isArray(workersData)
-        ? workersData.length
-        : workersData.count ?? workersData.results?.length ?? 0;
-
-      const bookingsCount = Array.isArray(bookingsData)
-        ? bookingsData.length
-        : bookingsData.count ?? bookingsData.results?.length ?? 0;
-
-      setAdminStats({
-        partners: workersCount,
-        bookings: bookingsCount,
-        loading: false,
-      });
-    });
-  }, [activeTab]);
 
   const [bookings, setBookings] = useState([
     {
@@ -1624,48 +1586,11 @@ export default function App() {
 
       {/* 8. ADMIN PANEL */}
       {activeTab === "admin" && (
-        <main style={{ padding: "24px 5%" }}>
-          <h2>🛠️ MIC Admin Dashboard</h2>
-          <div
-            className="admin-stats"
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(3, 1fr)",
-              gap: "16px",
-              marginBottom: "20px",
-            }}
-          >
-            <div
-              style={{
-                background: "#fff",
-                padding: "18px",
-                borderRadius: "12px",
-              }}
-            >
-              <h3>{adminStats.loading ? "..." : adminStats.partners}</h3>
-              <span>Verified Partners (DB)</span>
-            </div>
-            <div
-              style={{
-                background: "#fff",
-                padding: "18px",
-                borderRadius: "12px",
-              }}
-            >
-              <h3>{adminStats.loading ? "..." : adminStats.bookings}</h3>
-              <span>Total Bookings (DB)</span>
-            </div>
-            <div
-              style={{
-                background: "#fff",
-                padding: "18px",
-                borderRadius: "12px",
-              }}
-            >
-              <h3>{teamList.length}</h3>
-              <span>Selected Team</span>
-            </div>
-          </div>
+        <main style={{ padding: "0" }}>
+          <AdminDashboard
+            onLogout={handleLogout}
+            onOpenLearningAcademy={() => setActiveTab("learning")}
+          />
         </main>
       )}
 

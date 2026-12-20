@@ -1,185 +1,133 @@
 import React, { useState } from "react";
 import "./App.css";
 
-function JobsManagement() {
-  const [jobs, setJobs] = useState([]);
+function UsersManagement() {
+  const [activeTab, setActiveTab] = useState("Users");
   const [search, setSearch] = useState("");
 
-  const [form, setForm] = useState({
-    title: "",
-    category: "",
-    company: "",
-    location: "",
-    salary: "",
-    status: "Active",
-  });
+  const [users] = useState([]);
+  const [businesses] = useState([]);
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
+  const data = activeTab === "Users" ? users : businesses;
 
-  const addJob = (e) => {
-    e.preventDefault();
-
-    if (
-      !form.title ||
-      !form.category ||
-      !form.company ||
-      !form.location ||
-      !form.salary
-    ) {
-      alert("Please fill all fields");
-      return;
-    }
-
-    setJobs([...jobs, { ...form, id: Date.now() }]);
-
-    setForm({
-      title: "",
-      category: "",
-      company: "",
-      location: "",
-      salary: "",
-      status: "Active",
-    });
-
-    alert("Job added successfully!");
-  };
-
-  const deleteJob = (id) => {
-    if (window.confirm("Are you sure you want to delete this job?")) {
-      setJobs(jobs.filter((job) => job.id !== id));
-    }
-  };
-
-  const filteredJobs = jobs.filter((job) =>
-    `${job.title} ${job.category} ${job.company}`
-      .toLowerCase()
-      .includes(search.toLowerCase())
+  const filteredData = data.filter((item) =>
+    Object.values(item).some((value) =>
+      String(value).toLowerCase().includes(search.toLowerCase())
+    )
   );
 
   return (
-    <div className="module-panel">
-      <h2>Jobs Management</h2>
-      <p>Manage and monitor all job listings.</p>
-
-      <form className="category-form" onSubmit={addJob}>
-        <h3>Add New Job</h3>
-
-        <input
-          type="text"
-          name="title"
-          placeholder="Job Title"
-          value={form.title}
-          onChange={handleChange}
-        />
-
-        <input
-          type="text"
-          name="category"
-          placeholder="Job Category"
-          value={form.category}
-          onChange={handleChange}
-        />
-
-        <input
-          type="text"
-          name="company"
-          placeholder="Company / Business Name"
-          value={form.company}
-          onChange={handleChange}
-        />
-
-        <input
-          type="text"
-          name="location"
-          placeholder="Job Location"
-          value={form.location}
-          onChange={handleChange}
-        />
-
-        <input
-          type="text"
-          name="salary"
-          placeholder="Salary / Budget"
-          value={form.salary}
-          onChange={handleChange}
-        />
-
-        <select
-          name="status"
-          value={form.status}
-          onChange={handleChange}
-        >
-          <option value="Active">Active</option>
-          <option value="Inactive">Inactive</option>
-        </select>
-
-        <button type="submit">Add Job</button>
-      </form>
-
-      <div className="verification-toolbar">
-        <input
-          type="text"
-          placeholder="Search jobs..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+    <div className="users-management">
+      <div className="users-heading">
+        <div>
+          <h2>Users & Businesses</h2>
+          <p>Manage registered users and businesses on MIC platform.</p>
+        </div>
       </div>
 
-      <h3>Job Listings ({filteredJobs.length})</h3>
+      <div className="users-summary">
+        <div className="user-summary-card">
+          <span>👥</span>
+          <div>
+            <p>Total Users</p>
+            <h2>{users.length}</h2>
+          </div>
+        </div>
 
-      <div className="verification-table">
-        <table>
-          <thead>
-            <tr>
-              <th>Job Title</th>
-              <th>Category</th>
-              <th>Company</th>
-              <th>Location</th>
-              <th>Salary / Budget</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
+        <div className="user-summary-card">
+          <span>🏢</span>
+          <div>
+            <p>Total Businesses</p>
+            <h2>{businesses.length}</h2>
+          </div>
+        </div>
+      </div>
 
-          <tbody>
-            {filteredJobs.length > 0 ? (
-              filteredJobs.map((job) => (
-                <tr key={job.id}>
-                  <td>{job.title}</td>
-                  <td>{job.category}</td>
-                  <td>{job.company}</td>
-                  <td>{job.location}</td>
-                  <td>{job.salary}</td>
-                  <td>{job.status}</td>
-                  <td>
-                    <button
-                      className="verify-reject"
-                      onClick={() => deleteJob(job.id)}
-                    >
-                      Delete
-                    </button>
+      <div className="users-panel">
+        <div className="users-tabs">
+          <button
+            className={activeTab === "Users" ? "selected" : ""}
+            onClick={() => setActiveTab("Users")}
+          >
+            Users
+          </button>
+
+          <button
+            className={activeTab === "Businesses" ? "selected" : ""}
+            onClick={() => setActiveTab("Businesses")}
+          >
+            Businesses
+          </button>
+        </div>
+
+        <div className="users-toolbar">
+          <input
+            type="text"
+            placeholder={`Search ${activeTab.toLowerCase()}...`}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+
+        <div className="users-table-wrapper">
+          <table className="users-table">
+            <thead>
+              {activeTab === "Users" ? (
+                <tr>
+                  <th>User Name</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              ) : (
+                <tr>
+                  <th>Business Name</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              )}
+            </thead>
+
+            <tbody>
+              {filteredData.length > 0 ? (
+                filteredData.map((item, index) => (
+                  <tr key={item.id || index}>
+                    <td>{item.name}</td>
+                    <td>{item.email}</td>
+                    <td>{item.phone}</td>
+                    <td>
+                      <span className="user-status">
+                        {item.status}
+                      </span>
+                    </td>
+                    <td>
+                      <button
+                        className="view-user-button"
+                        onClick={() =>
+                          alert(JSON.stringify(item, null, 2))
+                        }
+                      >
+                        View
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="5" className="no-users">
+                    No {activeTab.toLowerCase()} records found.
                   </td>
                 </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan="7" className="verification-empty">
-                  No jobs found.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
-
-      <p className="verification-note">
-        Note: Job data is currently stored temporarily in the frontend.
-        Backend API integration will be done later.
-      </p>
     </div>
   );
 }
 
-export default JobsManagement;
+export default UsersManagement;

@@ -1,5 +1,4 @@
-
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./App.css";
 
 function ReportsComplaints() {
@@ -7,12 +6,19 @@ function ReportsComplaints() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
 
+  useEffect(() => {
+    const saved = localStorage.getItem("micAdminReports");
+    if (saved) {
+      setReports(JSON.parse(saved));
+    }
+  }, []);
+
   const updateStatus = (id, status) => {
-    setReports((prev) =>
-      prev.map((report) =>
-        report.id === id ? { ...report, status } : report
-      )
+    const updated = reports.map((report) =>
+      report.id === id ? { ...report, status } : report
     );
+    setReports(updated);
+    localStorage.setItem("micAdminReports", JSON.stringify(updated));
   };
 
   const filteredReports = reports.filter((report) => {
@@ -21,8 +27,7 @@ function ReportsComplaints() {
         .toLowerCase()
         .includes(search.toLowerCase());
 
-    const matchesFilter =
-      filter === "All" || report.status === filter;
+    const matchesFilter = filter === "All" || report.status === filter;
 
     return matchesSearch && matchesFilter;
   });
@@ -40,10 +45,7 @@ function ReportsComplaints() {
           onChange={(e) => setSearch(e.target.value)}
         />
 
-        <select
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-        >
+        <select value={filter} onChange={(e) => setFilter(e.target.value)}>
           <option value="All">All Statuses</option>
           <option value="Pending">Pending</option>
           <option value="Investigating">Investigating</option>
@@ -99,11 +101,6 @@ function ReportsComplaints() {
           </tbody>
         </table>
       </div>
-
-      <p className="verification-note">
-        Note: Report and complaint records will be loaded from
-        the backend API after integration.
-      </p>
     </div>
   );
 }

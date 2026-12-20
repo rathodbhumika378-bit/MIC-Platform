@@ -1,15 +1,66 @@
-
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./App.css";
 
 function ContentModeration() {
   const [contents, setContents] = useState([]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
+  const [loading, setLoading] = useState(false);
 
-  const removeContent = (id) => {
-    if (window.confirm("Are you sure you want to remove this content?")) {
-      setContents((prev) => prev.filter((item) => item.id !== id));
+  const getHeaders = () => {
+    const token = localStorage.getItem("micAccessToken");
+    return {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    };
+  };
+
+  useEffect(() => {
+    setLoading(true);
+    fetch("http://127.0.0.1:8000/api/social/posts/", {
+      headers: getHeaders(),
+    })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        const list = Array.isArray(data) ? data : data.results || [];
+        const mapped = list.map((p) => ({
+          id: p.id,
+          type: p.post_type || "Post",
+          owner: p.user_name || "MIC User",
+          description: p.caption || "—",
+          likes: p.total_likes || 0,
+          comments: p.total_comments || 0,
+        }));
+        setContents(mapped);
+      })
+      .catch((err) => console.error("Content load error:", err))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const removeContent = async (id) => {
+    if (!window.confirm("Are you sure you want to remove this content?")) {
+      return;
+    }
+
+    const token = localStorage.getItem("micAccessToken");
+    if (!token) {
+      alert("Remove karne ke liye pehle Login karein!");
+      return;
+    }
+
+    try {
+      const res = await fetch(`http://127.0.0.1:8000/api/social/posts/${id}/`, {
+        method: "DELETE",
+        headers: getHeaders(),
+      });
+
+      if (res.ok || res.status === 204) {
+        setContents((prev) => prev.filter((item) => item.id !== id));
+      } else {
+        alert("Remove nahi hua. Permission check karein.");
+      }
+    } catch (err) {
+      console.error("Remove content error:", err);
     }
   };
 
@@ -20,7 +71,7 @@ function ContentModeration() {
         .includes(search.toLowerCase());
 
     const matchesFilter =
-      filter === "All" || item.type === filter;
+      filter === "All" || item.type.toLowerCase() === filter.toLowerCase();
 
     return matchesSearch && matchesFilter;
   });
@@ -38,10 +89,7 @@ function ContentModeration() {
           onChange={(e) => setSearch(e.target.value)}
         />
 
-        <select
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-        >
+        <select value={filter} onChange={(e) => setFilter(e.target.value)}>
           <option value="All">All Content</option>
           <option value="Post">Posts</option>
           <option value="Photo">Photos</option>
@@ -50,7 +98,10 @@ function ContentModeration() {
         </select>
       </div>
 
-      <h3>Content Records ({filteredContents.length})</h3>
+      <h3>
+        Content Records ({filteredContents.length}){" "}
+        {loading ? "Loading..." : ""}
+      </h3>
 
       <div className="verification-table">
         <table>
@@ -87,18 +138,15 @@ function ContentModeration() {
             ) : (
               <tr>
                 <td colSpan="6" className="verification-empty">
-                  No content records found.
+                  {loading
+                    ? "Loading content..."
+                    : "No content records found."}
                 </td>
               </tr>
             )}
           </tbody>
         </table>
       </div>
-
-      <p className="verification-note">
-        Note: Content records will be loaded from the backend API
-        after integration.
-      </p>
     </div>
   );
 }

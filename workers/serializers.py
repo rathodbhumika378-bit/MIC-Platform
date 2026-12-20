@@ -1,4 +1,3 @@
-
 from rest_framework import serializers
 from django.db.models import Avg
 
@@ -20,6 +19,16 @@ class CategorySerializer(serializers.ModelSerializer):
 class WorkerProfileSerializer(serializers.ModelSerializer):
     user_name = serializers.CharField(
         source="user.username",
+        read_only=True
+    )
+
+    email = serializers.CharField(
+        source="user.email",
+        read_only=True
+    )
+
+    phone = serializers.CharField(
+        source="user.phone",
         read_only=True
     )
 
@@ -81,6 +90,21 @@ class CustomerProfileSerializer(serializers.ModelSerializer):
 
 
 class BusinessProfileSerializer(serializers.ModelSerializer):
+    user_name = serializers.CharField(
+        source="user.username",
+        read_only=True
+    )
+
+    email = serializers.CharField(
+        source="user.email",
+        read_only=True
+    )
+
+    phone = serializers.CharField(
+        source="user.phone",
+        read_only=True
+    )
+
     class Meta:
         model = BusinessProfile
         fields = "__all__"
