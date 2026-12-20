@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { SOCIAL_API } from "./api";
+import API, { SOCIAL_API } from "./api";
 
 const BACKEND_URL = "http://127.0.0.1:8000";
 
@@ -94,7 +94,7 @@ export default function InstagramProfile() {
     },
   ]);
 
-  // Posts & Working Live Video Reels State (0 pre-filled likes)
+  // Posts & Working Live Video Reels State
   const [posts, setPosts] = useState([
     {
       id: 101,
@@ -108,6 +108,7 @@ export default function InstagramProfile() {
       caption: "Jay Shree Krishna ✨ Building something new on My Indian Club!",
       likes: 0,
       likedByMe: false,
+      likeId: null,
       saved: false,
       comments: [],
     },
@@ -128,6 +129,7 @@ export default function InstagramProfile() {
         "Live behind-the-scenes studio session in Ahmedabad! 🎨✨ #MICReels #Live",
       likes: 0,
       likedByMe: false,
+      likeId: null,
       saved: false,
       comments: [],
     },
@@ -148,6 +150,7 @@ export default function InstagramProfile() {
         "Smart home MCB & inverter wiring walkthrough in Vastrapur ⚡ #MICSkills",
       likes: 0,
       likedByMe: false,
+      likeId: null,
       saved: false,
       comments: [],
     },
@@ -165,6 +168,7 @@ export default function InstagramProfile() {
         "Little moments, big memories. Collecting bridal designs and good energy lately. ✨",
       likes: 0,
       likedByMe: false,
+      likeId: null,
       saved: false,
       comments: [],
     },
@@ -227,23 +231,41 @@ export default function InstagramProfile() {
     { tag: "#littlejoys", count: "752 posts" },
   ];
 
-  // Backend se Posts aur Reels load karein (Refresh par bhi data save rahega)
-  useEffect(() => {
-    const fetchSocialFeed = async () => {
-      try {
-        const [postsRes, reelsRes] = await Promise.all([
+  // Backend se Posts, Reels aur Comments load karein
+  
+// Backend se Posts, Reels, Comments aur Like status load karein
+useEffect(() => {
+  const fetchSocialFeed = async () => {
+    try {
+      const [postsRes, reelsRes, commentsRes, likesRes, meRes] =
+        await Promise.all([
           SOCIAL_API.get("posts/"),
           SOCIAL_API.get("reels/"),
+          SOCIAL_API.get("comments/").catch(() => ({ data: [] })),
+          SOCIAL_API.get("likes/").catch(() => ({ data: [] })),
+          API.get("me/").catch(() => ({ data: null })),
         ]);
 
-        const postsData = Array.isArray(postsRes.data)
-          ? postsRes.data
-          : postsRes.data.results || [];
-        const reelsData = Array.isArray(reelsRes.data)
-          ? reelsRes.data
-          : reelsRes.data.results || [];
+      const getList = (data) =>
+        Array.isArray(data) ? data : data?.results || [];
 
-        const formattedPosts = postsData.map((p) => ({
+      const postsData = getList(postsRes.data);
+      const reelsData = getList(reelsRes.data);
+      const commentsData = getList(commentsRes.data);
+      const likesData = getList(likesRes.data);
+
+      const currentUserId = meRes.data?.id;
+
+      const formattedPosts = postsData.map((p) => {
+        const myLike = currentUserId
+          ? likesData.find(
+              (like) =>
+                Number(like.user) === Number(currentUserId) &&
+                Number(like.post) === Number(p.id)
+            )
+          : null;
+
+        return {
           id: `db-post-${p.id}`,
           dbId: p.id,
           type: "post",
@@ -255,13 +277,29 @@ export default function InstagramProfile() {
           media: getMediaUrl(p.image),
           caption: p.caption || "",
           likes: p.total_likes || 0,
-          likedByMe: false,
+          likedByMe: Boolean(myLike),
+          likeId: myLike?.id || null,
           saved: false,
-          comments: [],
+          comments: commentsData
+            .filter((c) => Number(c.post) === Number(p.id))
+            .map((c) => ({
+              user: c.user_name || c.username || "MIC User",
+              text: c.text || c.content || "",
+            })),
           createdAt: p.created_at,
-        }));
+        };
+      });
 
-        const formattedReels = reelsData.map((r) => ({
+      const formattedReels = reelsData.map((r) => {
+        const myLike = currentUserId
+          ? likesData.find(
+              (like) =>
+                Number(like.user) === Number(currentUserId) &&
+                Number(like.reel) === Number(r.id)
+            )
+          : null;
+
+        return {
           id: `db-reel-${r.id}`,
           dbId: r.id,
           type: "reel",
@@ -274,29 +312,37 @@ export default function InstagramProfile() {
           poster: getMediaUrl(r.thumbnail) || profile.avatar,
           caption: r.caption || "",
           likes: r.total_likes || 0,
-          likedByMe: false,
+          likedByMe: Boolean(myLike),
+          likeId: myLike?.id || null,
           saved: false,
-          comments: [],
+          comments: commentsData
+            .filter((c) => Number(c.reel) === Number(r.id))
+            .map((c) => ({
+              user: c.user_name || c.username || "MIC User",
+              text: c.text || c.content || "",
+            })),
           createdAt: r.created_at,
-        }));
+        };
+      });
 
-        const combined = [...formattedPosts, ...formattedReels].sort(
-          (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
-        );
+      const combined = [...formattedPosts, ...formattedReels].sort(
+        (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+      );
 
-        if (combined.length > 0) {
-          setPosts((prev) => [
-            ...combined,
-            ...prev.filter((item) => !String(item.id).startsWith("db-")),
-          ]);
-        }
-      } catch (err) {
-        console.error("Social feed load error:", err);
-      }
-    };
+      setPosts((prev) => [
+        ...combined,
+        ...prev.filter(
+          (item) => !String(item.id).startsWith("db-")
+        ),
+      ]);
+    } catch (err) {
+      console.error("Social feed load error:", err);
+    }
+  };
 
-    fetchSocialFeed();
-  }, []);
+  fetchSocialFeed();
+}, []);
+
 
   // Live Webcam Stream when "Camera" menu is active
   useEffect(() => {
@@ -388,7 +434,14 @@ export default function InstagramProfile() {
     );
   };
 
-  const handleToggleLike = (postId) => {
+  // LIKE / UNLIKE CONNECTED TO DJANGO API (with duplicate-like auto-unlike fix)
+
+const handleToggleLike = async (postId) => {
+  const target = posts.find((p) => p.id === postId);
+  if (!target) return;
+
+  // Demo post (non-DB)
+  if (!target.dbId) {
     setPosts((prev) =>
       prev.map((post) => {
         if (post.id !== postId) return post;
@@ -400,7 +453,100 @@ export default function InstagramProfile() {
         };
       })
     );
-  };
+    return;
+  }
+
+  const token = localStorage.getItem("micAccessToken");
+  if (!token) {
+    alert("Like karne ke liye pehle Login karein!");
+    return;
+  }
+
+  try {
+    if (target.likedByMe && target.likeId) {
+      await SOCIAL_API.delete(`likes/${target.likeId}/`);
+
+      setPosts((prev) =>
+        prev.map((p) =>
+          p.id === postId
+            ? {
+                ...p,
+                likedByMe: false,
+                likeId: null,
+                likes: Math.max(0, p.likes - 1),
+              }
+            : p
+        )
+      );
+    } else {
+      const payload =
+        target.type === "reel"
+          ? { reel: target.dbId }
+          : { post: target.dbId };
+
+      const res = await SOCIAL_API.post("likes/", payload);
+
+      setPosts((prev) =>
+        prev.map((p) =>
+          p.id === postId
+            ? {
+                ...p,
+                likedByMe: true,
+                likeId: res.data.id,
+                likes: p.likes + 1,
+              }
+            : p
+        )
+      );
+    }
+  } catch (err) {
+    const errMsg = JSON.stringify(err.response?.data || "");
+
+    if (errMsg.toLowerCase().includes("already liked")) {
+      try {
+        const [likesRes, meRes] = await Promise.all([
+          SOCIAL_API.get("likes/"),
+          API.get("me/"),
+        ]);
+
+        const list = Array.isArray(likesRes.data)
+          ? likesRes.data
+          : likesRes.data.results || [];
+
+        const currentUserId = meRes.data?.id;
+
+        const existing = list.find(
+          (like) =>
+            Number(like.user) === Number(currentUserId) &&
+            (target.type === "reel"
+              ? Number(like.reel) === Number(target.dbId)
+              : Number(like.post) === Number(target.dbId))
+        );
+
+        if (existing?.id) {
+          setPosts((prev) =>
+            prev.map((p) =>
+              p.id === postId
+                ? {
+                    ...p,
+                    likedByMe: true,
+                    likeId: existing.id,
+                  }
+                : p
+            )
+          );
+          return;
+        }
+      } catch (syncErr) {
+        console.error("Like sync error:", syncErr);
+      }
+    }
+
+    console.error("Like/Unlike error:", err.response?.data || err.message);
+    alert("Like update nahi hua. Please dobara try karein.");
+  }
+};
+
 
   const handleToggleSave = (postId) => {
     setPosts((prev) =>
@@ -410,10 +556,32 @@ export default function InstagramProfile() {
     );
   };
 
-  const handleAddComment = (postId, e) => {
+  // COMMENT CONNECTED TO DJANGO API
+  const handleAddComment = async (postId, e) => {
     e.preventDefault();
     const text = (commentInputs[postId] || "").trim();
     if (!text) return;
+
+    const target = posts.find((p) => p.id === postId);
+
+    if (target?.dbId) {
+      const token = localStorage.getItem("micAccessToken");
+      if (!token) {
+        alert("Comment karne ke liye pehle Login karein!");
+        return;
+      }
+
+      try {
+        const payload =
+          target.type === "reel"
+            ? { reel: target.dbId, text }
+            : { post: target.dbId, text };
+
+        await SOCIAL_API.post("comments/", payload);
+      } catch (err) {
+        console.error("Comment error:", err.response?.data || err.message);
+      }
+    }
 
     setPosts((prev) =>
       prev.map((post) =>
@@ -474,6 +642,7 @@ export default function InstagramProfile() {
         caption: saved.caption || "",
         likes: saved.total_likes || 0,
         likedByMe: false,
+        likeId: null,
         saved: false,
         comments: [],
         createdAt: saved.created_at,
@@ -529,7 +698,6 @@ export default function InstagramProfile() {
           --accent-lilac-text: #1c1721;
           --pill-bg: #2c2832;
         }
-
         .noir-social-shell.noir-light {
           --bg-main: #f6f3f8;
           --bg-sidebar: #ffffff;
@@ -542,7 +710,6 @@ export default function InstagramProfile() {
           --accent-lilac-text: #ffffff;
           --pill-bg: #efeaf3;
         }
-
         .noir-social-shell {
           display: grid;
           grid-template-columns: 235px 1fr 270px;
@@ -556,11 +723,7 @@ export default function InstagramProfile() {
           box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
           margin-top: 12px;
         }
-
-        .noir-social-shell * {
-          box-sizing: border-box;
-        }
-
+        .noir-social-shell * { box-sizing: border-box; }
         .noir-left-sidebar {
           background: var(--bg-sidebar);
           border-right: 1px solid var(--border-subtle);
@@ -570,819 +733,270 @@ export default function InstagramProfile() {
           justify-content: space-between;
           gap: 18px;
         }
-
-        .noir-brand {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          margin-bottom: 16px;
-        }
-
+        .noir-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
         .noir-logo-circle {
-          width: 34px;
-          height: 34px;
-          border-radius: 50%;
-          background: var(--accent-lilac);
-          color: var(--accent-lilac-text);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-weight: 800;
-          font-size: 14px;
+          width: 34px; height: 34px; border-radius: 50%;
+          background: var(--accent-lilac); color: var(--accent-lilac-text);
+          display: flex; align-items: center; justify-content: center;
+          font-weight: 800; font-size: 14px;
         }
-
-        .noir-brand span {
-          font-size: 18px;
-          font-weight: 700;
-          color: var(--text-heading);
-        }
-
+        .noir-brand span { font-size: 18px; font-weight: 700; color: var(--text-heading); }
         .noir-create-something-btn {
-          width: 100%;
-          padding: 11px 14px;
-          border-radius: 12px;
-          border: none;
-          background: var(--accent-lilac);
-          color: var(--accent-lilac-text);
-          font-family: inherit;
-          font-size: 13px;
-          font-weight: 600;
-          cursor: pointer;
-          margin-bottom: 18px;
+          width: 100%; padding: 11px 14px; border-radius: 12px; border: none;
+          background: var(--accent-lilac); color: var(--accent-lilac-text);
+          font-family: inherit; font-size: 13px; font-weight: 600;
+          cursor: pointer; margin-bottom: 18px;
         }
-
         .noir-menu-label {
-          font-size: 10px;
-          font-weight: 700;
-          letter-spacing: 1.3px;
-          color: var(--text-muted);
-          text-transform: uppercase;
-          margin-bottom: 8px;
-          padding-left: 8px;
+          font-size: 10px; font-weight: 700; letter-spacing: 1.3px;
+          color: var(--text-muted); text-transform: uppercase;
+          margin-bottom: 8px; padding-left: 8px;
         }
-
-        .noir-menu-list {
-          display: flex;
-          flex-direction: column;
-          gap: 4px;
-        }
-
+        .noir-menu-list { display: flex; flex-direction: column; gap: 4px; }
         .noir-menu-item {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          padding: 9px 12px;
-          border-radius: 11px;
-          border: none;
-          background: transparent;
-          color: var(--text-muted);
-          font-family: inherit;
-          font-size: 13px;
-          font-weight: 500;
-          cursor: pointer;
-          text-align: left;
-          transition: 0.2s;
+          display: flex; align-items: center; justify-content: space-between;
+          padding: 9px 12px; border-radius: 11px; border: none;
+          background: transparent; color: var(--text-muted);
+          font-family: inherit; font-size: 13px; font-weight: 500;
+          cursor: pointer; text-align: left; transition: 0.2s;
         }
-
-        .noir-menu-item:hover,
-        .noir-menu-item.active {
-          background: var(--pill-bg);
-          color: var(--text-heading);
-          font-weight: 600;
+        .noir-menu-item:hover, .noir-menu-item.active {
+          background: var(--pill-bg); color: var(--text-heading); font-weight: 600;
         }
-
         .noir-msg-badge {
-          background: var(--accent-lilac);
-          color: var(--accent-lilac-text);
-          font-size: 10px;
-          font-weight: 700;
-          padding: 1px 7px;
-          border-radius: 10px;
+          background: var(--accent-lilac); color: var(--accent-lilac-text);
+          font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 10px;
         }
-
         .noir-live-dot {
-          background: #ef4444;
-          color: #fff;
-          font-size: 9px;
-          font-weight: 700;
-          padding: 2px 6px;
-          border-radius: 8px;
+          background: #ef4444; color: #fff; font-size: 9px;
+          font-weight: 700; padding: 2px 6px; border-radius: 8px;
         }
-
         .noir-promo-box {
-          background: var(--bg-card);
-          border: 1px solid var(--border-subtle);
-          border-radius: 14px;
-          padding: 14px;
-          margin-top: 14px;
+          background: var(--bg-card); border: 1px solid var(--border-subtle);
+          border-radius: 14px; padding: 14px; margin-top: 14px;
         }
-
-        .noir-promo-box p {
-          font-size: 11.5px;
-          line-height: 1.45;
-          color: var(--text-body);
-          margin: 6px 0 8px;
-        }
-
-        .noir-promo-box span {
-          font-size: 11px;
-          font-weight: 600;
-          color: var(--accent-lilac);
-          cursor: pointer;
-        }
-
+        .noir-promo-box p { font-size: 11.5px; line-height: 1.45; color: var(--text-body); margin: 6px 0 8px; }
+        .noir-promo-box span { font-size: 11px; font-weight: 600; color: var(--accent-lilac); cursor: pointer; }
         .noir-bottom-user {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          padding: 10px;
-          border-radius: 12px;
-          background: var(--bg-card);
-          border: 1px solid var(--border-subtle);
-          cursor: pointer;
+          display: flex; align-items: center; gap: 10px; padding: 10px;
+          border-radius: 12px; background: var(--bg-card);
+          border: 1px solid var(--border-subtle); cursor: pointer;
         }
-
-        .noir-bottom-user img {
-          width: 34px;
-          height: 34px;
-          border-radius: 50%;
-          object-fit: cover;
-        }
-
-        .noir-bottom-user strong {
-          display: block;
-          font-size: 12.5px;
-          color: var(--text-heading);
-        }
-
-        .noir-bottom-user span {
-          display: block;
-          font-size: 11px;
-          color: var(--text-muted);
-        }
-
+        .noir-bottom-user img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+        .noir-bottom-user strong { display: block; font-size: 12.5px; color: var(--text-heading); }
+        .noir-bottom-user span { display: block; font-size: 11px; color: var(--text-muted); }
         .noir-center-main {
-          padding: 18px 24px;
-          display: flex;
-          flex-direction: column;
-          gap: 18px;
-          overflow-y: auto;
+          padding: 18px 24px; display: flex; flex-direction: column;
+          gap: 18px; overflow-y: auto;
         }
-
-        .noir-topbar {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 12px;
-          flex-wrap: wrap;
-        }
-
-        .noir-breadcrumb {
-          font-size: 12px;
-          color: var(--text-muted);
-        }
-
-        .noir-breadcrumb strong {
-          color: var(--text-heading);
-        }
-
-        .noir-top-controls {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-        }
-
+        .noir-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+        .noir-breadcrumb { font-size: 12px; color: var(--text-muted); }
+        .noir-breadcrumb strong { color: var(--text-heading); }
+        .noir-top-controls { display: flex; align-items: center; gap: 10px; }
         .noir-search-box {
-          display: flex;
-          align-items: center;
-          background: var(--bg-card);
-          border: 1px solid var(--border-subtle);
-          border-radius: 20px;
-          padding: 6px 14px;
-          width: 220px;
+          display: flex; align-items: center; background: var(--bg-card);
+          border: 1px solid var(--border-subtle); border-radius: 20px;
+          padding: 6px 14px; width: 220px;
         }
-
         .noir-search-box input {
-          background: transparent;
-          border: none;
-          outline: none;
-          color: var(--text-heading);
-          font-family: inherit;
-          font-size: 12px;
-          width: 100%;
-          margin-left: 6px;
+          background: transparent; border: none; outline: none;
+          color: var(--text-heading); font-family: inherit;
+          font-size: 12px; width: 100%; margin-left: 6px;
         }
-
         .noir-theme-btn {
-          background: var(--bg-card);
-          border: 1px solid var(--border-subtle);
-          color: var(--text-heading);
-          padding: 6px 12px;
-          border-radius: 18px;
-          font-size: 11.5px;
-          cursor: pointer;
+          background: var(--bg-card); border: 1px solid var(--border-subtle);
+          color: var(--text-heading); padding: 6px 12px; border-radius: 18px;
+          font-size: 11.5px; cursor: pointer;
         }
-
-        .noir-hero-header {
-          display: flex;
-          align-items: flex-end;
-          justify-content: space-between;
-          gap: 12px;
-          flex-wrap: wrap;
-        }
-
+        .noir-hero-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
         .noir-date-label {
-          font-size: 10px;
-          font-weight: 700;
-          letter-spacing: 1.4px;
-          color: var(--text-muted);
-          text-transform: uppercase;
-          display: block;
-          margin-bottom: 4px;
+          font-size: 10px; font-weight: 700; letter-spacing: 1.4px;
+          color: var(--text-muted); text-transform: uppercase;
+          display: block; margin-bottom: 4px;
         }
-
-        .noir-hero-header h1 {
-          font-size: 26px;
-          font-weight: 700;
-          color: var(--text-heading);
-          margin: 0 0 4px;
-        }
-
-        .noir-hero-header p {
-          font-size: 12.5px;
-          color: var(--text-muted);
-          margin: 0;
-        }
-
+        .noir-hero-header h1 { font-size: 26px; font-weight: 700; color: var(--text-heading); margin: 0 0 4px; }
+        .noir-hero-header p { font-size: 12.5px; color: var(--text-muted); margin: 0; }
         .noir-create-post-pill {
-          background: var(--accent-lilac);
-          color: var(--accent-lilac-text);
-          border: none;
-          padding: 9px 16px;
-          border-radius: 12px;
-          font-family: inherit;
-          font-size: 12.5px;
-          font-weight: 600;
-          cursor: pointer;
+          background: var(--accent-lilac); color: var(--accent-lilac-text);
+          border: none; padding: 9px 16px; border-radius: 12px;
+          font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
         }
-
         .noir-stories-card {
-          background: var(--bg-card);
-          border: 1px solid var(--border-subtle);
-          border-radius: 16px;
-          padding: 16px 18px;
+          background: var(--bg-card); border: 1px solid var(--border-subtle);
+          border-radius: 16px; padding: 16px 18px;
         }
-
-        .noir-stories-head {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-bottom: 14px;
-        }
-
-        .noir-stories-head h4 {
-          font-size: 14px;
-          color: var(--text-heading);
-          margin: 0;
-        }
-
-        .noir-stories-head span {
-          font-size: 11px;
-          color: var(--text-muted);
-        }
-
-        .noir-stories-row {
-          display: flex;
-          gap: 16px;
-          overflow-x: auto;
-          padding-bottom: 4px;
-        }
-
-        .noir-story-item {
-          text-align: center;
-          min-width: 62px;
-          cursor: pointer;
-        }
-
+        .noir-stories-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+        .noir-stories-head h4 { font-size: 14px; color: var(--text-heading); margin: 0; }
+        .noir-stories-head span { font-size: 11px; color: var(--text-muted); }
+        .noir-stories-row { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 4px; }
+        .noir-story-item { text-align: center; min-width: 62px; cursor: pointer; }
         .noir-story-ring {
-          width: 54px;
-          height: 54px;
-          border-radius: 50%;
-          padding: 2px;
-          border: 2px solid var(--accent-lilac);
-          margin: 0 auto 6px;
-          position: relative;
+          width: 54px; height: 54px; border-radius: 50%; padding: 2px;
+          border: 2px solid var(--accent-lilac); margin: 0 auto 6px; position: relative;
         }
-
-        .noir-story-ring img {
-          width: 100%;
-          height: 100%;
-          border-radius: 50%;
-          object-fit: cover;
-        }
-
+        .noir-story-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
         .noir-story-plus {
-          position: absolute;
-          bottom: -2px;
-          right: -2px;
-          width: 18px;
-          height: 18px;
-          border-radius: 50%;
-          background: var(--accent-lilac);
-          color: var(--accent-lilac-text);
-          font-size: 12px;
-          font-weight: 700;
-          display: flex;
-          align-items: center;
-          justify-content: center;
+          position: absolute; bottom: -2px; right: -2px; width: 18px; height: 18px;
+          border-radius: 50%; background: var(--accent-lilac); color: var(--accent-lilac-text);
+          font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center;
         }
-
-        .noir-story-item p {
-          font-size: 11px;
-          color: var(--text-body);
-          margin: 0;
-        }
-
-        /* VERTICAL SNAP REELS SCROLLER */
+        .noir-story-item p { font-size: 11px; color: var(--text-body); margin: 0; }
         .noir-reels-scroller {
-          height: 74vh;
-          overflow-y: scroll;
-          scroll-snap-type: y mandatory;
-          display: flex;
-          flex-direction: column;
-          gap: 18px;
-          padding-right: 4px;
+          height: 74vh; overflow-y: scroll; scroll-snap-type: y mandatory;
+          display: flex; flex-direction: column; gap: 18px; padding-right: 4px;
         }
-
         .noir-reel-snap-card {
-          scroll-snap-align: start;
-          min-height: 70vh;
-          background: #0f0e12;
-          border: 1px solid var(--border-subtle);
-          border-radius: 20px;
-          position: relative;
-          overflow: hidden;
-          display: flex;
-          align-items: center;
-          justify-content: center;
+          scroll-snap-align: start; min-height: 70vh; background: #0f0e12;
+          border: 1px solid var(--border-subtle); border-radius: 20px;
+          position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
         }
-
-        .noir-reel-video {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-        }
-
+        .noir-reel-video { width: 100%; height: 100%; object-fit: cover; }
         .noir-reel-overlay-top {
-          position: absolute;
-          top: 14px;
-          left: 14px;
-          right: 14px;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          z-index: 2;
+          position: absolute; top: 14px; left: 14px; right: 14px;
+          display: flex; justify-content: space-between; align-items: center; z-index: 2;
         }
-
         .noir-live-pill {
-          background: #ef4444;
-          color: #fff;
-          font-size: 11px;
-          font-weight: 700;
-          padding: 4px 10px;
-          border-radius: 20px;
-          letter-spacing: 0.6px;
+          background: #ef4444; color: #fff; font-size: 11px; font-weight: 700;
+          padding: 4px 10px; border-radius: 20px; letter-spacing: 0.6px;
         }
-
         .noir-mute-btn {
-          background: rgba(0, 0, 0, 0.6);
-          color: #fff;
-          border: 1px solid rgba(255, 255, 255, 0.25);
-          padding: 5px 12px;
-          border-radius: 20px;
-          font-size: 11.5px;
-          cursor: pointer;
+          background: rgba(0, 0, 0, 0.6); color: #fff;
+          border: 1px solid rgba(255, 255, 255, 0.25); padding: 5px 12px;
+          border-radius: 20px; font-size: 11.5px; cursor: pointer;
         }
-
         .noir-reel-overlay-bottom {
-          position: absolute;
-          bottom: 0;
-          left: 0;
-          right: 0;
-          padding: 20px;
+          position: absolute; bottom: 0; left: 0; right: 0; padding: 20px;
           background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
-          color: #fff;
-          display: flex;
-          justify-content: space-between;
-          align-items: flex-end;
-          gap: 14px;
+          color: #fff; display: flex; justify-content: space-between; align-items: flex-end; gap: 14px;
         }
-
-        .noir-reel-side-actions {
-          display: flex;
-          flex-direction: column;
-          gap: 10px;
-          align-items: center;
-        }
-
+        .noir-reel-side-actions { display: flex; flex-direction: column; gap: 10px; align-items: center; }
         .noir-reel-side-actions button {
-          background: rgba(255, 255, 255, 0.18);
-          border: none;
-          color: #fff;
-          width: 42px;
-          height: 42px;
-          border-radius: 50%;
-          font-size: 16px;
-          cursor: pointer;
+          background: rgba(255, 255, 255, 0.18); border: none; color: #fff;
+          width: 42px; height: 42px; border-radius: 50%; font-size: 16px; cursor: pointer;
         }
-
-        .noir-feed-header {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-        }
-
-        .noir-feed-header h4 {
-          font-size: 15px;
-          color: var(--text-heading);
-          margin: 0;
-        }
-
-        .noir-feed-header span {
-          font-size: 11.5px;
-          color: var(--text-muted);
-        }
-
+        .noir-feed-header { display: flex; justify-content: space-between; align-items: center; }
+        .noir-feed-header h4 { font-size: 15px; color: var(--text-heading); margin: 0; }
+        .noir-feed-header span { font-size: 11.5px; color: var(--text-muted); }
         .noir-latest-btn {
-          background: var(--pill-bg);
-          border: 1px solid var(--border-subtle);
-          color: var(--text-heading);
-          padding: 6px 12px;
-          border-radius: 10px;
-          font-size: 11.5px;
-          cursor: pointer;
+          background: var(--pill-bg); border: 1px solid var(--border-subtle);
+          color: var(--text-heading); padding: 6px 12px; border-radius: 10px;
+          font-size: 11.5px; cursor: pointer;
         }
-
         .noir-post-card {
-          background: var(--bg-card);
-          border: 1px solid var(--border-subtle);
-          border-radius: 16px;
-          padding: 16px;
+          background: var(--bg-card); border: 1px solid var(--border-subtle);
+          border-radius: 16px; padding: 16px;
         }
-
-        .noir-post-top {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          margin-bottom: 10px;
-        }
-
-        .noir-post-author {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-        }
-
-        .noir-post-author img {
-          width: 36px;
-          height: 36px;
-          border-radius: 50%;
-          object-fit: cover;
-        }
-
-        .noir-post-author strong {
-          display: block;
-          font-size: 13px;
-          color: var(--text-heading);
-        }
-
-        .noir-post-author span {
-          display: block;
-          font-size: 11px;
-          color: var(--text-muted);
-        }
-
-        .noir-post-caption {
-          font-size: 13px;
-          color: var(--text-body);
-          line-height: 1.55;
-          margin: 6px 0 12px;
-        }
-
+        .noir-post-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+        .noir-post-author { display: flex; align-items: center; gap: 10px; }
+        .noir-post-author img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+        .noir-post-author strong { display: block; font-size: 13px; color: var(--text-heading); }
+        .noir-post-author span { display: block; font-size: 11px; color: var(--text-muted); }
+        .noir-post-caption { font-size: 13px; color: var(--text-body); line-height: 1.55; margin: 6px 0 12px; }
         .noir-post-media {
-          width: 100%;
-          max-height: 320px;
-          object-fit: cover;
-          border-radius: 12px;
-          margin-bottom: 12px;
-          background: #121015;
+          width: 100%; max-height: 320px; object-fit: cover;
+          border-radius: 12px; margin-bottom: 12px; background: #121015;
         }
-
         .noir-post-footer {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          border-top: 1px solid var(--border-subtle);
-          padding-top: 10px;
+          display: flex; align-items: center; justify-content: space-between;
+          border-top: 1px solid var(--border-subtle); padding-top: 10px;
         }
-
-        .noir-post-actions {
-          display: flex;
-          gap: 16px;
-        }
-
+        .noir-post-actions { display: flex; gap: 16px; }
         .noir-action-btn {
-          background: none;
-          border: none;
-          color: var(--text-muted);
-          font-family: inherit;
-          font-size: 12px;
-          cursor: pointer;
-          display: flex;
-          align-items: center;
-          gap: 5px;
+          background: none; border: none; color: var(--text-muted);
+          font-family: inherit; font-size: 12px; cursor: pointer;
+          display: flex; align-items: center; gap: 5px;
         }
-
-        .noir-comment-box {
-          display: flex;
-          gap: 8px;
-          margin-top: 10px;
-        }
-
+        .noir-comment-box { display: flex; gap: 8px; margin-top: 10px; }
         .noir-comment-box input {
-          flex: 1;
-          background: var(--pill-bg);
-          border: 1px solid var(--border-subtle);
-          border-radius: 10px;
-          padding: 7px 12px;
-          color: var(--text-heading);
-          font-size: 12px;
-          outline: none;
+          flex: 1; background: var(--pill-bg); border: 1px solid var(--border-subtle);
+          border-radius: 10px; padding: 7px 12px; color: var(--text-heading);
+          font-size: 12px; outline: none;
         }
-
         .noir-comment-box button {
-          background: var(--accent-lilac);
-          color: var(--accent-lilac-text);
-          border: none;
-          border-radius: 10px;
-          padding: 7px 14px;
-          font-size: 12px;
-          font-weight: 600;
-          cursor: pointer;
+          background: var(--accent-lilac); color: var(--accent-lilac-text);
+          border: none; border-radius: 10px; padding: 7px 14px;
+          font-size: 12px; font-weight: 600; cursor: pointer;
         }
-
         .noir-right-sidebar {
-          border-left: 1px solid var(--border-subtle);
-          padding: 20px 16px;
-          display: flex;
-          flex-direction: column;
-          gap: 16px;
+          border-left: 1px solid var(--border-subtle); padding: 20px 16px;
+          display: flex; flex-direction: column; gap: 16px;
         }
-
         .noir-side-card {
-          background: var(--bg-card);
-          border: 1px solid var(--border-subtle);
-          border-radius: 16px;
-          padding: 16px;
+          background: var(--bg-card); border: 1px solid var(--border-subtle);
+          border-radius: 16px; padding: 16px;
         }
-
         .noir-side-label {
-          font-size: 10px;
-          font-weight: 700;
-          letter-spacing: 1.2px;
-          color: var(--text-muted);
-          text-transform: uppercase;
-          display: flex;
-          justify-content: space-between;
-          margin-bottom: 12px;
+          font-size: 10px; font-weight: 700; letter-spacing: 1.2px;
+          color: var(--text-muted); text-transform: uppercase;
+          display: flex; justify-content: space-between; margin-bottom: 12px;
         }
-
-        .noir-profile-center {
-          text-align: center;
-        }
-
+        .noir-profile-center { text-align: center; }
         .noir-profile-avatar-ring {
-          width: 68px;
-          height: 68px;
-          border-radius: 50%;
-          padding: 3px;
-          border: 2px solid var(--accent-lilac);
-          margin: 0 auto 10px;
+          width: 68px; height: 68px; border-radius: 50%; padding: 3px;
+          border: 2px solid var(--accent-lilac); margin: 0 auto 10px;
         }
-
-        .noir-profile-avatar-ring img {
-          width: 100%;
-          height: 100%;
-          border-radius: 50%;
-          object-fit: cover;
-        }
-
-        .noir-profile-center h3 {
-          font-size: 15px;
-          color: var(--text-heading);
-          margin: 0;
-        }
-
-        .noir-profile-center .sub-name {
-          font-size: 11.5px;
-          color: var(--text-muted);
-          margin: 2px 0 8px;
-        }
-
-        .noir-profile-center .bio-text {
-          font-size: 11.5px;
-          color: var(--text-body);
-          line-height: 1.45;
-          margin-bottom: 14px;
-        }
-
+        .noir-profile-avatar-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+        .noir-profile-center h3 { font-size: 15px; color: var(--text-heading); margin: 0; }
+        .noir-profile-center .sub-name { font-size: 11.5px; color: var(--text-muted); margin: 2px 0 8px; }
+        .noir-profile-center .bio-text { font-size: 11.5px; color: var(--text-body); line-height: 1.45; margin-bottom: 14px; }
         .noir-stats-grid {
-          display: grid;
-          grid-template-columns: repeat(3, 1fr);
+          display: grid; grid-template-columns: repeat(3, 1fr);
           border-top: 1px solid var(--border-subtle);
           border-bottom: 1px solid var(--border-subtle);
-          padding: 10px 0;
-          margin-bottom: 12px;
+          padding: 10px 0; margin-bottom: 12px;
         }
-
-        .noir-stats-grid strong {
-          display: block;
-          font-size: 13.5px;
-          color: var(--text-heading);
-        }
-
-        .noir-stats-grid span {
-          font-size: 10.5px;
-          color: var(--text-muted);
-        }
-
+        .noir-stats-grid strong { display: block; font-size: 13.5px; color: var(--text-heading); }
+        .noir-stats-grid span { font-size: 10.5px; color: var(--text-muted); }
         .noir-view-profile-btn {
-          width: 100%;
-          padding: 8px;
-          border-radius: 10px;
-          border: 1px solid var(--border-subtle);
-          background: var(--pill-bg);
-          color: var(--text-heading);
-          font-family: inherit;
-          font-size: 12px;
-          font-weight: 600;
-          cursor: pointer;
+          width: 100%; padding: 8px; border-radius: 10px;
+          border: 1px solid var(--border-subtle); background: var(--pill-bg);
+          color: var(--text-heading); font-family: inherit; font-size: 12px;
+          font-weight: 600; cursor: pointer;
         }
-
         .noir-person-row {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 8px;
-          margin-bottom: 12px;
+          display: flex; align-items: center; justify-content: space-between;
+          gap: 8px; margin-bottom: 12px;
         }
-
-        .noir-person-row:last-child {
-          margin-bottom: 0;
-        }
-
-        .noir-person-left {
-          display: flex;
-          align-items: center;
-          gap: 9px;
-          min-width: 0;
-        }
-
-        .noir-person-left img {
-          width: 34px;
-          height: 34px;
-          border-radius: 50%;
-          object-fit: cover;
-        }
-
-        .noir-person-left strong {
-          display: block;
-          font-size: 12px;
-          color: var(--text-heading);
-        }
-
-        .noir-person-left span {
-          display: block;
-          font-size: 10.5px;
-          color: var(--text-muted);
-        }
-
+        .noir-person-row:last-child { margin-bottom: 0; }
+        .noir-person-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+        .noir-person-left img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+        .noir-person-left strong { display: block; font-size: 12px; color: var(--text-heading); }
+        .noir-person-left span { display: block; font-size: 10.5px; color: var(--text-muted); }
         .noir-plus-circle {
-          width: 26px;
-          height: 26px;
-          border-radius: 50%;
-          border: 1px solid var(--border-subtle);
-          background: var(--pill-bg);
-          color: var(--text-heading);
-          cursor: pointer;
-          font-weight: 700;
+          width: 26px; height: 26px; border-radius: 50%;
+          border: 1px solid var(--border-subtle); background: var(--pill-bg);
+          color: var(--text-heading); cursor: pointer; font-weight: 700;
         }
-
-        .noir-circle-row {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          margin-bottom: 10px;
-        }
-
-        .noir-circle-left {
-          display: flex;
-          align-items: center;
-          gap: 9px;
-        }
-
-        .noir-circle-left img {
-          width: 30px;
-          height: 30px;
-          border-radius: 50%;
-          object-fit: cover;
-        }
-
-        .noir-circle-left span {
-          font-size: 12px;
-          font-weight: 600;
-          color: var(--text-heading);
-        }
-
-        .noir-online-pill {
-          font-size: 10px;
-          color: #4ade80;
-          font-weight: 600;
-        }
-
-        .noir-tag-row {
-          margin-bottom: 10px;
-        }
-
-        .noir-tag-row strong {
-          display: block;
-          font-size: 12px;
-          color: var(--text-heading);
-        }
-
-        .noir-tag-row span {
-          font-size: 10.5px;
-          color: var(--text-muted);
-        }
-
+        .noir-circle-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+        .noir-circle-left { display: flex; align-items: center; gap: 9px; }
+        .noir-circle-left img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; }
+        .noir-circle-left span { font-size: 12px; font-weight: 600; color: var(--text-heading); }
+        .noir-online-pill { font-size: 10px; color: #4ade80; font-weight: 600; }
+        .noir-tag-row { margin-bottom: 10px; }
+        .noir-tag-row strong { display: block; font-size: 12px; color: var(--text-heading); }
+        .noir-tag-row span { font-size: 10.5px; color: var(--text-muted); }
         .noir-modal-backdrop {
-          position: fixed;
-          inset: 0;
-          background: rgba(10, 8, 14, 0.72);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          z-index: 9999;
+          position: fixed; inset: 0; background: rgba(10, 8, 14, 0.72);
+          display: flex; align-items: center; justify-content: center; z-index: 9999;
         }
-
         .noir-modal {
-          background: var(--bg-card);
-          border: 1px solid var(--border-subtle);
-          color: var(--text-heading);
-          padding: 22px;
-          border-radius: 18px;
-          width: 390px;
-          max-width: 92vw;
-          display: flex;
-          flex-direction: column;
-          gap: 10px;
+          background: var(--bg-card); border: 1px solid var(--border-subtle);
+          color: var(--text-heading); padding: 22px; border-radius: 18px;
+          width: 390px; max-width: 92vw; display: flex; flex-direction: column; gap: 10px;
         }
-
-        .noir-modal input,
-        .noir-modal textarea,
-        .noir-modal select {
-          background: var(--pill-bg);
-          border: 1px solid var(--border-subtle);
-          color: var(--text-heading);
-          padding: 9px 12px;
-          border-radius: 10px;
-          font-family: inherit;
-          font-size: 12.5px;
+        .noir-modal input, .noir-modal textarea, .noir-modal select {
+          background: var(--pill-bg); border: 1px solid var(--border-subtle);
+          color: var(--text-heading); padding: 9px 12px; border-radius: 10px;
+          font-family: inherit; font-size: 12.5px;
         }
-
-        .noir-modal-actions {
-          display: flex;
-          justify-content: flex-end;
-          gap: 8px;
-          margin-top: 6px;
-        }
-
+        .noir-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
         .noir-modal-actions button {
-          padding: 8px 14px;
-          border-radius: 10px;
-          border: none;
-          cursor: pointer;
-          font-weight: 600;
+          padding: 8px 14px; border-radius: 10px; border: none;
+          cursor: pointer; font-weight: 600;
         }
-
         @media (max-width: 1050px) {
-          .noir-social-shell {
-            grid-template-columns: 1fr;
-          }
-          .noir-left-sidebar,
-          .noir-right-sidebar {
-            border: none;
-          }
+          .noir-social-shell { grid-template-columns: 1fr; }
+          .noir-left-sidebar, .noir-right-sidebar { border: none; }
         }
       `}</style>
 
@@ -1444,7 +1058,6 @@ export default function InstagramProfile() {
           </div>
         </div>
 
-        {/* Bottom Profile Pill (Rahi Patel) */}
         <div
           className="noir-bottom-user"
           onClick={() => {
@@ -1740,7 +1353,6 @@ export default function InstagramProfile() {
                 </button>
               </div>
 
-              {/* Stories Row */}
               <section className="noir-stories-card">
                 <div className="noir-stories-head">
                   <div>
@@ -1776,7 +1388,6 @@ export default function InstagramProfile() {
                 </div>
               </section>
 
-              {/* For You Feed */}
               <div className="noir-feed-header">
                 <div>
                   <h4>For you</h4>
@@ -1939,7 +1550,6 @@ export default function InstagramProfile() {
           </div>
         </div>
 
-        {/* PEOPLE TO KNOW */}
         <div className="noir-side-card">
           <div style={{ marginBottom: "12px" }}>
             <strong style={{ fontSize: "13px", color: "var(--text-heading)" }}>
@@ -1975,7 +1585,6 @@ export default function InstagramProfile() {
           ))}
         </div>
 
-        {/* YOUR CIRCLE */}
         <div className="noir-side-card">
           <div className="noir-side-label">
             <span>YOUR CIRCLE</span>
@@ -1993,7 +1602,6 @@ export default function InstagramProfile() {
           ))}
         </div>
 
-        {/* TRENDING TOPICS */}
         <div className="noir-side-card">
           <div className="noir-side-label">
             <span>TRENDING TOPICS</span>
