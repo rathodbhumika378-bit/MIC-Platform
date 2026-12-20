@@ -3,6 +3,12 @@ import React, { useState, useEffect } from "react";
 import LocationMap from "./LocationMap.jsx";
 import InstagramProfile from "./instagramProfile.jsx";
 import AdminDashboard from "../../src/AdminDashboard.jsx";
+import DigitalSkillID from "../../src/DigitalSkillID.jsx";
+import BeforeAfterGallery from "../../src/BeforeAfterGallery.jsx";
+import LearningAcademy from "../../src/LearningAcademy.jsx";
+import CommunityHelp from "../../src/CommunityHelp.jsx";
+import LostAndFound from "../../src/LostAndFound.jsx";
+import FamilyAccount from "../../src/FamilyAccount.jsx";
 import "./App.css";
 
 const fallbackImage =
@@ -1524,56 +1530,14 @@ export default function App() {
       {/* 6. LEARNING ACADEMY */}
       {activeTab === "learning" && (
         <main style={{ padding: "24px 5%" }}>
-          <h2>🎓 MIC Learning Academy</h2>
-          <div
-            className="learning-grid"
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
-              gap: "18px",
-            }}
+          <button
+            onClick={() => setActiveTab("admin")}
+            className="secondary-cta"
+            style={{ marginBottom: "14px" }}
           >
-            {courses.map((c) => (
-              <div
-                key={c.id}
-                style={{
-                  background: "#fff",
-                  padding: "18px",
-                  borderRadius: "14px",
-                  border: "1px solid #eee",
-                }}
-              >
-                <span
-                  style={{
-                    fontSize: "11px",
-                    background: "#fce8ef",
-                    padding: "3px 8px",
-                    borderRadius: "8px",
-                  }}
-                >
-                  {c.level}
-                </span>
-                <h4 style={{ margin: "10px 0 6px" }}>{c.title}</h4>
-                <p style={{ fontSize: "12px", color: "#666" }}>
-                  Duration: {c.duration}
-                </p>
-                <button
-                  className="primary-cta"
-                  onClick={() =>
-                    setCourses((prev) =>
-                      prev.map((item) =>
-                        item.id === c.id
-                          ? { ...item, enrolled: !item.enrolled }
-                          : item
-                      )
-                    )
-                  }
-                >
-                  {c.enrolled ? "✓ Enrolled" : "Enroll Now"}
-                </button>
-              </div>
-            ))}
-          </div>
+            ← Back to Admin
+          </button>
+          <LearningAcademy />
         </main>
       )}
 
@@ -1590,7 +1554,78 @@ export default function App() {
           <AdminDashboard
             onLogout={handleLogout}
             onOpenLearningAcademy={() => setActiveTab("learning")}
+            onOpenDigitalSkills={() => setActiveTab("digital-skills")}
+            onOpenBeforeAfter={() => setActiveTab("before-after")}
+            onOpenCommunityHelp={() => setActiveTab("community-help")}
+            onOpenLostAndFound={() => setActiveTab("lost-and-found")}
+            onOpenFamilyAccount={() => setActiveTab("family-account")}
           />
+        </main>
+      )}
+
+      {/* 8B. QUICK ACCESS MODULES */}
+      {activeTab === "digital-skills" && (
+        <main style={{ padding: "20px 5%" }}>
+          <button
+            onClick={() => setActiveTab("admin")}
+            className="secondary-cta"
+            style={{ marginBottom: "14px" }}
+          >
+            ← Back to Admin
+          </button>
+          <DigitalSkillID />
+        </main>
+      )}
+
+      {activeTab === "before-after" && (
+        <main style={{ padding: "20px 5%" }}>
+          <button
+            onClick={() => setActiveTab("admin")}
+            className="secondary-cta"
+            style={{ marginBottom: "14px" }}
+          >
+            ← Back to Admin
+          </button>
+          <BeforeAfterGallery />
+        </main>
+      )}
+
+      {activeTab === "community-help" && (
+        <main style={{ padding: "20px 5%" }}>
+          <button
+            onClick={() => setActiveTab("admin")}
+            className="secondary-cta"
+            style={{ marginBottom: "14px" }}
+          >
+            ← Back to Admin
+          </button>
+          <CommunityHelp />
+        </main>
+      )}
+
+      {activeTab === "lost-and-found" && (
+        <main style={{ padding: "20px 5%" }}>
+          <button
+            onClick={() => setActiveTab("admin")}
+            className="secondary-cta"
+            style={{ marginBottom: "14px" }}
+          >
+            ← Back to Admin
+          </button>
+          <LostAndFound />
+        </main>
+      )}
+
+      {activeTab === "family-account" && (
+        <main style={{ padding: "20px 5%" }}>
+          <button
+            onClick={() => setActiveTab("admin")}
+            className="secondary-cta"
+            style={{ marginBottom: "14px" }}
+          >
+            ← Back to Admin
+          </button>
+          <FamilyAccount />
         </main>
       )}
 
